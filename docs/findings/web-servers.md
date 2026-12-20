@@ -1,0 +1,6 @@
+# Additional web servers
+
+- 2026-12-21, `master:src/fork/module/{Apache,Caddy,FrankenPHP}/index.ts`. FlyEnv starts Apache with a supplied configuration and uses foreground Caddy and FrankenPHP processes. The static Caddy and nested FrankenPHP install layouts are described by the [inventory](../../modules/inventory/modules.go).
+- 2026-12-21, macOS system Apache integration run. Its SSL module rejects the TLS 1.3 protocol token. The [Apache renderer](../../modules/apache/vhost.go) selects TLS 1.2 for compatibility with the bundled macOS server.
+- 2026-12-21, [Caddy global options](https://caddyserver.com/docs/caddyfile/options) and [FrankenPHP configuration](https://frankenphp.dev/docs/config/). Caddy's admin endpoint, certificate automation, and configuration persistence have separate controls. The [shared Caddyfile renderer](../../modules/internal/caddyfile/plan.go) configures the devkit-managed listeners and known certificates explicitly.
+- 2026-12-21, `master:src/main/core/HttpServer.ts`. FlyEnv's HTTP Serve takes a directory and asks the operating system for a port. The [Go worker](../../infra/httpserve/serve.go) uses the configured devkit port so the standard process and port checks can manage it.

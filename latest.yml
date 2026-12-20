@@ -1,9 +1,0 @@
-version: 4.21.2
-files:
-  -
-    url: FlyEnv-Setup-4.21.2.exe
-    sha512: dryFVBxl351eS86rn9LSssXD8AEPRBSc/LHst+uO3/kAqsd8ioUe5lGXoVtLDQTFA8pIqZdmmsjrJciB5m0baA==
-    size: 157099648
-path: FlyEnv-Setup-4.21.2.exe
-sha512: dryFVBxl351eS86rn9LSssXD8AEPRBSc/LHst+uO3/kAqsd8ioUe5lGXoVtLDQTFA8pIqZdmmsjrJciB5m0baA==
-releaseDate: '2026-12-07T15:32:35.245Z'

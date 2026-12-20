@@ -1,9 +1,0 @@
-{
-  "checkForUpdates": "Check for Updates",
-  "update-available-message": "A newer version of FlyEnv is available, update now?",
-  "update-not-available-message": "You are up-to-date!",
-  "update-downloaded-message": "Ready to install...",
-  "update-error-message": "Update Error",
-  "view-update-log": "View Update Log",
-  "download-new-version": "Download New Version"
-}

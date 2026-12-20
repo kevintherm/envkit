@@ -1,0 +1,105 @@
+# Progress
+
+This is the only place where status is tracked. Statuses are `todo`, `doing`, `done` and `blocked`. Add a dated note whenever a status changes.
+
+## P0: core
+
+| Item | Status | Notes |
+|---|---|---|
+| Branch `go-rewrite`; old TS/Electron tree removed, LICENSE kept | done | 2026-12-21, uncommitted |
+| Go workspace: `core`, `infra`, `modules`, `apps/devkit` | done | 2026-12-21 |
+| Docs structure + `scripts/check-lines.sh` | done | 2026-12-21 |
+| `infra/paths` | done | 2026-12-21, FlyEnv overlap and symlink tests |
+| `core/domain` | done | 2026-12-21, version ordering and foundation types |
+| `core/boundary` interfaces | done | 2026-12-21, P0 adapters and registry |
+| `infra/config` | done | 2026-12-21, atomic updates preserve unknown fields |
+| `infra/proc` + `infra/portprobe` | done | 2026-12-21, detached lifecycle and occupied-port integration tests passed on macOS |
+| `infra/discover` | done | 2026-12-21, verified against fixtures and local P1 installs |
+| `infra/online` | done | 2026-12-21, one-env catalog tested with a local HTTP fixture and a live nginx query |
+| `apps/devkit` wire + CLI skeleton | done | 2026-12-21, status verified with a scratch home against local P1 installs |
+| `scripts/smoke.sh` | done | 2026-12-21, P0 CLI smoke passed. |
+
+## P1: current stack
+
+| Item | Status | Notes |
+|---|---|---|
+| nginx | done | 2026-12-21, HTTP and HTTPS served from scratch configuration |
+| php (CLI + FPM) | done | 2026-12-21, CLI selection and parallel PHP 8.3/8.5 FPM verified |
+| mysql | done | 2026-12-21, initialized and verified healthy on an alternate port |
+| postgresql | done | 2026-12-21, initialized, queried through its own socket, and restarted |
+| redis | done | 2026-12-21, answered PING on an alternate port |
+| sites + FlyEnv import | done | 2026-12-21, served PHP through nginx and imported insight.test into scratch state |
+| hosts | done | 2026-12-21, atomic replacement verified against a fixture. Live system hosts edit skipped to preserve the machine configuration. |
+| CA / SSL | done | 2026-12-21, verified nginx HTTPS against the generated CA. System keychain trust skipped to preserve the machine configuration. |
+| startup groups | done | 2026-12-21, scratch stack brought up in member order and stopped in reverse order |
+
+The macOS stack passed [the P1 smoke test](../scripts/smoke.sh). The prototype enables automatic CA trust on macOS and supports unprivileged listener ports.
+
+## P2: additional web servers
+
+| Item | Status | Notes |
+|---|---|---|
+| Apache | done | 2026-12-21, system Apache served PHP over HTTP and HTTPS in scratch state |
+| Caddy | done | 2026-12-21, verified PHP-FPM and HTTPS with a scratch release binary |
+| FrankenPHP | done | 2026-12-21, verified embedded PHP and HTTPS with a scratch release binary |
+| HTTP Serve | done | 2026-12-21, verified a configured static root, occupied-port handling, and lifecycle through the Go CLI |
+
+The [P2 smoke test](../scripts/smoke.sh) exercised all four servers on macOS. Linux cross-build passed.
+
+## P3: runtimes and RoadRunner
+
+| Item | Status | Notes |
+|---|---|---|
+| Node.js | done | 2026-12-21, selected the local toolchain and verified the upstream version index |
+| Go | done | 2026-12-21, verified the selected Go executable and its toolchain root |
+| Java | done | 2026-12-21, verified JDK discovery and switched to the other installed JDK in the smoke test |
+| Rust | done | 2026-12-21, verified rustup toolchain discovery and selection |
+| Swoole CLI | done | 2026-12-21, selected and ran a verified release staged in scratch space |
+| RoadRunner | done | 2026-12-21, served a static project on an alternate port and verified status and shutdown. The HTTP worker profile passed config tests. End-to-end worker testing was skipped because the scratch fixture has no PHP worker dependencies. |
+
+The [P3 smoke test](../scripts/smoke.sh) exercised all six modules on macOS.
+
+## P4: networking
+
+| Item | Status | Notes |
+|---|---|---|
+| mkcert | done | 2026-12-21, `site add --tls --ca mkcert` issued a verified pair with a scratch `CAROOT`, and nginx served it over HTTPS for an alias. `mkcert -install` (system trust) was not run. |
+| DNS server | done | 2026-12-21, native resolver answered site names, a wildcard from `records.hosts`, and a forwarded public name on an alternate port |
+| Numa | done | 2026-12-21, a verified 0.25.4 release staged in scratch space answered a site zone and its health API on alternate ports |
+| cloudflared | done | 2026-12-21, discovered the Homebrew install and exported its environment |
+| Cloudflare Tunnel | done | 2026-12-21, provisioning tested against a fake Cloudflare API, including the DNS overwrite guard. cloudflared ran with an unregistered tunnel, readiness failed on `/ready`, and the process was stopped with no token in logs or config. A real tunnel was not started because it needs the user's Cloudflare account. |
+
+The [P4 smoke test](../scripts/smoke.sh) runs both P4 integration tests on macOS.
+
+## P5: mail, FTP and storage
+
+| Item | Status | Notes |
+|---|---|---|
+| mailpit | done | 2026-12-21, Mailpit 1.35.1 staged in scratch space stored a message sent with SMTP AUTH and listed it through the UI API |
+| ftp-srv | done | 2026-12-21, native server: an upload succeeded and a wrong password was refused, through `curl` and a unit test that also covers symlink and `..` escapes |
+| pure-ftpd | done, sudo path unverified | 2026-12-21, generated config, passwd and PureDB checked against Pure-FTPd 1.0.54 without root (see [findings](findings/storage.md)). The sudo start, upload and stop wait for the user ([questions](questions.md)). |
+| minio | done | 2026-12-21, the catalog build answered its health check on alternate ports |
+| rustfs | done | 2026-12-21, RustFS 1.1.0 answered its health check on alternate ports |
+
+The [P5 smoke test](../scripts/smoke.sh) covers all five modules and skips pure-ftpd unless sudo credentials are cached.
+
+## P6
+
+| Item | Status | Notes |
+|---|---|---|
+| podman | done | 2026-12-21, the podman 6.2.1 remote client in scratch space listed machines with a scratch `HOME`, and its connection error passed through. Machine, container and image commands against a running VM were tested with a fake podman only, because no machine was created. |
+| MCP server | done | 2026-12-21, an SDK client over stdio added a site, started and stopped redis, and saw a sudo-only start fail without prompting. Over HTTP, a request without the token got 401 and a client with it listed the tools. |
+
+The [P6 smoke test](../scripts/smoke.sh) runs both items.
+
+## Migration
+
+| Item | Status | Notes |
+|---|---|---|
+| FlyEnv database import | done | 2026-12-21, MySQL 26.10 and PostgreSQL 16 data built in a fake FlyEnv tree were imported, started, and accepted their original credentials. The real FlyEnv MySQL data was listed but not copied. ([ADR 0012](decisions/0012-flyenv-data-import.md)) |
+
+## Release
+
+| Item | Status | Notes |
+|---|---|---|
+| Install the prototype beside FlyEnv | done | 2026-12-21, the user accepted the prototype; `scripts/install.sh` built it to `~/.local/bin/devkit` ([ADR 0011](decisions/0011-install-target.md)) |

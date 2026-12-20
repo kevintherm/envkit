@@ -1,0 +1,20 @@
+# Architecture decision records
+
+ADRs are numbered and immutable. To change a decision, add a new ADR that supersedes the old one, and mark the old one `Superseded by NNNN`.
+
+Template: **Context** (why the decision was needed), **Decision** (what was chosen), **Consequences** (costs and rules that follow).
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-clean-architecture-multi-module.md) | Clean architecture, enforced by separate Go modules | Superseded by 0006 |
+| [0002](0002-coexist-with-flyenv.md) | Coexist with FlyEnv: own state, read-only reuse | Accepted |
+| [0003](0003-dependencies.md) | Approved third-party dependencies | Accepted |
+| [0004](0004-default-ports.md) | Default ports and privileged ports | Accepted |
+| [0005](0005-no-helper-daemon.md) | No privileged helper daemon; sudo on demand | Accepted |
+| [0006](0006-workspace-import-check.md) | Check layer imports in the Go workspace | Accepted |
+| [0007](0007-secret-store.md) | Keep API tokens in the Keychain, never in config | Accepted |
+| [0008](0008-ftp-dependencies.md) | Dependencies for the FTP modules | Accepted |
+| [0009](0009-root-services.md) | Services that must run as root | Accepted |
+| [0010](0010-mcp-server.md) | MCP server transport and security | Accepted |
+| [0011](0011-install-target.md) | Install target | Accepted |
+| [0012](0012-flyenv-data-import.md) | Import FlyEnv database data on request | Accepted |
