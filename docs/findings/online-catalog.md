@@ -37,3 +37,11 @@ Content-Type: application/json
 - Pure-FTPd, the DNS server and ftp-srv don't use the catalog. The DNS server and ftp-srv were in-process JS in FlyEnv and become native Go in devkit.
 
 On 2026-12-21, the nginx query from the Go CLI returned HTTP 201 with application code 200. The [catalog adapter](../../infra/online/catalog.go) handles the HTTP status and application code independently.
+
+## Installer verification on macOS arm64
+
+2026-12-21, catalog queries, release metadata, scratch installs and FlyEnv reference on `master`.
+
+- The nginx release above and mkcert's v1.4.4 GitHub release had no asset digest in GitHub release metadata. Scratch tests used hashes from separate downloads to verify the explicit-checksum flow. Those hashes were not independently published by the maintainers.
+- FlyEnv's `Php/index.ts` gets the CLI URL by replacing the FPM marker in the URL and installs the binaries into distinct subdirectories. Its `Rust/index.ts` executes the distribution's install script after extraction. The Rust catalog also returned an x86-64 archive for this arm64 Mac. Use Homebrew for Rust here.
+- The catalog returned no results for the Mac for Apache, PostgreSQL and Redis. Homebrew offers the PostgreSQL formula with a series in its name. The catalog supplied raw binaries for FrankenPHP and mkcert and a ZIP for RustFS.

@@ -31,7 +31,7 @@ devkit uses clean architecture inside a Go-workspace monorepo. Each layer is its
 
 - `core/domain`: plain types with no behaviour that needs I/O. Examples: `Version` (parse, compare, `MajorMinor`), `Install` (module, version, root, source, bins), `InstanceID`, `Site`, `Group`, `PortSpec`, `Status`, `Outcome` (`ok|failed|skipped|unknown`).
 - [core/boundary](../core/boundary) contains adapter interfaces. Add the remaining interfaces with the features that first consume them. A `Provisioner` prepares remote state before a service's plan, as the [tunnel use case](../core/usecase/tunnel_provision.go) does, and its environment reaches the process only through `ServiceInput.Env`.
-  - Called by use cases, implemented by `infra`: `ProcessRunner`, `PortProbe`, `FileStore`, `ConfigRepo`, `HostsFile`, `CertAuthority`, `Catalog` (online versions), `Downloader`, `Privileged` (sudo), `Commands` (external CLIs such as podman).
+  - Called by use cases, implemented by `infra`: `ProcessRunner`, `PortProbe`, `FileStore`, `ConfigRepo`, `HostsFile`, `CertAuthority`, `Catalog` (online versions), `ArchiveInstaller`, `BrewInstaller`, `Privileged` (sudo), `Commands` (external CLIs such as podman).
   - Implemented by `modules`, looked up through a `Registry`: `Module`, `Service`, `Runtime`, `Tool`, `VhostRenderer`.
 - `core/usecase`: one file per use case, each a struct whose dependencies are boundary interfaces: `StartService`, `StopService`, `Status`, `InstallVersion`, `UseVersion`, `AddSite`, `ImportFlyEnvSites`, `SyncHosts`, `GroupUp`, `GroupDown`, `Doctor`. Use cases own the policy: port checks before start, batch outcome reporting, ownership checks before stop. Adapters own only the mechanism.
 
@@ -58,7 +58,7 @@ There is one package per adapter. Examples:
 - `infra/paths`: the layout of `DEVKIT_HOME` and the FlyEnv root.
 - `infra/proc`: detached start, pid files, ownership check, signal + wait + kill.
 - `infra/discover`: scans the Homebrew Cellar, FlyEnv's `app/` and `env/` dirs (read-only) and `$DEVKIT_HOME/app`.
-- `infra/online`: the one-env catalog, nodejs.org and GitHub releases; download plus extract.
+- `infra/online`: the one-env and Node.js catalogs, digest resolution, and archive installation. `infra/brew` delegates formula installation to Homebrew.
 - Also: `infra/config` (atomic JSON), `infra/hosts`, `infra/ca` (crypto/x509), `infra/sudo`, `infra/portprobe`.
 
 ## apps/devkit

@@ -16,7 +16,7 @@ func storage(executable string) []boundary.Module {
 	return []boundary.Module{
 		{Name: "mailpit", Service: mailpit.Service(), Kind: "service", Phase: 5, Formula: "mailpit", Catalog: "mailpit",
 			Prefixes: []string{"static-mailpit"}, Bins: map[string][]string{"mailpit": {"bin/mailpit", "mailpit"}}},
-		{Name: "pure-ftpd", Service: pureftpd.Service(), Kind: "service", Phase: 5, Formula: "pure-ftpd",
+		{Name: "pure-ftpd", Service: pureftpd.Service(), Kind: "service", Phase: 5, Formula: "pure-ftpd", InstallNeeds: []string{"pure-pw"},
 			Bins: map[string][]string{"pure-ftpd": {"sbin/pure-ftpd", "pure-ftpd"}, "pure-pw": {"bin/pure-pw", "pure-pw"}}},
 		{Name: "ftp-srv", Service: ftpsrv.Service(), Kind: "service", Phase: 5, Builtin: executable},
 		{Name: "minio", Service: minio.Service(), Kind: "service", Phase: 5, Formula: "minio", Catalog: "minio",

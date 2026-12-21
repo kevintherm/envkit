@@ -8,9 +8,12 @@ package paths
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 )
+
+const AppsDir = "app"
 
 type Layout struct {
 	Root string
@@ -34,14 +37,15 @@ func Resolve() Layout {
 func (l Layout) Config() string { return filepath.Join(l.Root, "config.json") }
 
 // Run holds pid files and unix sockets. Kept short: macOS caps socket paths at 104 bytes.
-func (l Layout) Run() string                  { return filepath.Join(l.Root, "run") }
-func (l Layout) Logs() string                 { return filepath.Join(l.Root, "logs") }
-func (l Layout) Data(name string) string      { return filepath.Join(l.Root, "data", name) }
-func (l Layout) Server(name string) string    { return filepath.Join(l.Root, "server", name) }
-func (l Layout) Sites() string                { return filepath.Join(l.Root, "server", "nginx", "sites") }
-func (l Layout) Rewrites() string             { return filepath.Join(l.Root, "server", "nginx", "rewrite") }
-func (l Layout) CA() string                   { return filepath.Join(l.Root, "ca") }
-func (l Layout) Apps() string                 { return filepath.Join(l.Root, "app") }
+func (l Layout) Run() string               { return filepath.Join(l.Root, "run") }
+func (l Layout) Logs() string              { return filepath.Join(l.Root, "logs") }
+func (l Layout) Data(name string) string   { return filepath.Join(l.Root, "data", name) }
+func (l Layout) Server(name string) string { return filepath.Join(l.Root, "server", name) }
+func (l Layout) Sites() string             { return filepath.Join(l.Root, "server", "nginx", "sites") }
+func (l Layout) Rewrites() string          { return filepath.Join(l.Root, "server", "nginx", "rewrite") }
+func (l Layout) CA() string                { return filepath.Join(l.Root, "ca") }
+
+func (l Layout) Apps() string                 { return filepath.Join(l.Root, AppsDir) }
 func (l Layout) DefaultWWW() string           { return filepath.Join(l.Root, "www", "default") }
 func (l Layout) PidFile(id string) string     { return filepath.Join(l.Run(), id+".pid") }
 func (l Layout) LogFile(id string) string     { return filepath.Join(l.Logs(), id+".log") }
@@ -78,6 +82,12 @@ func HomebrewCellars() []string {
 	}
 	if prefix := os.Getenv("HOMEBREW_PREFIX"); filepath.IsAbs(prefix) {
 		cellars = append(cellars, filepath.Join(prefix, "Cellar"))
+	}
+	if brew, err := exec.LookPath("brew"); err == nil && filepath.IsAbs(brew) {
+		bin := filepath.Dir(brew)
+		if filepath.Base(bin) == "bin" {
+			cellars = append(cellars, filepath.Join(filepath.Dir(bin), "Cellar"))
+		}
 	}
 	return append(cellars, "/opt/homebrew/Cellar", "/usr/local/Cellar", "/home/linuxbrew/.linuxbrew/Cellar")
 }

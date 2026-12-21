@@ -7,6 +7,7 @@ import (
 	"github.com/kevintherm/devkit/apps/devkit/internal/cli"
 	"github.com/kevintherm/devkit/core/boundary"
 	"github.com/kevintherm/devkit/core/usecase"
+	"github.com/kevintherm/devkit/infra/brew"
 	"github.com/kevintherm/devkit/infra/ca"
 	"github.com/kevintherm/devkit/infra/cloudflare"
 	"github.com/kevintherm/devkit/infra/command"
@@ -38,6 +39,8 @@ func Build() (usecase.Inventory, usecase.Services, usecase.Sites, cli.Admin) {
 		Registry:  inventory.Registry(executable),
 		Discovery: scanner,
 		Catalog:   online.Catalog{},
+		Archives:  online.Installer{Paths: layout},
+		Brew:      brew.Installer{},
 		Processes: proc.Runner{Paths: layout, Elevate: func(ctx context.Context, reason string, args ...string) error {
 			return sudo.Run(ctx, reason, nil, args...)
 		}},

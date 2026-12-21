@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -14,7 +15,7 @@ import (
 )
 
 // Runner implements boundary.Commands.
-type Runner struct{}
+type Runner struct{ Env []string }
 
 const (
 	outputTimeout = 2 * time.Minute
@@ -22,7 +23,7 @@ const (
 	streamTimeout = 60 * time.Minute
 )
 
-func (Runner) Output(ctx context.Context, bin string, args ...string) ([]byte, error) {
+func (r Runner) Output(ctx context.Context, bin string, args ...string) ([]byte, error) {
 	if !filepath.IsAbs(bin) {
 		return nil, fmt.Errorf("command needs an absolute binary: %q", bin)
 	}
@@ -30,6 +31,9 @@ func (Runner) Output(ctx context.Context, bin string, args ...string) ([]byte, e
 	defer cancel()
 	var stdout, stderr bytes.Buffer
 	cmd := exec.CommandContext(ctx, bin, args...)
+	if len(r.Env) > 0 {
+		cmd.Env = append(os.Environ(), r.Env...)
+	}
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {
 		return nil, failure(bin, err, stderr.Bytes())
@@ -37,13 +41,16 @@ func (Runner) Output(ctx context.Context, bin string, args ...string) ([]byte, e
 	return stdout.Bytes(), nil
 }
 
-func (Runner) Stream(ctx context.Context, out io.Writer, bin string, args ...string) error {
+func (r Runner) Stream(ctx context.Context, out io.Writer, bin string, args ...string) error {
 	if !filepath.IsAbs(bin) {
 		return fmt.Errorf("command needs an absolute binary: %q", bin)
 	}
 	ctx, cancel := context.WithTimeout(ctx, streamTimeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, args...)
+	if len(r.Env) > 0 {
+		cmd.Env = append(os.Environ(), r.Env...)
+	}
 	cmd.Stdout, cmd.Stderr = out, out
 	if err := cmd.Run(); err != nil {
 		return failure(bin, err, nil)

@@ -13,17 +13,19 @@ type Module struct {
 	Kind  string `json:"kind"`
 	Phase int    `json:"phase"`
 
-	Service     *Service            `json:"-"`
-	Runtime     string              `json:"-"`
-	RuntimeHome string              `json:"-"`
-	AppDir      string              `json:"-"`
-	NestedApps  bool                `json:"-"`
-	Builtin     string              `json:"-"`
-	LibraryDirs []string            `json:"-"`
-	Catalog     string              `json:"-"`
-	Formula     string              `json:"-"`
-	Prefixes    []string            `json:"-"`
-	Bins        map[string][]string `json:"-"`
+	Service      *Service            `json:"-"`
+	Runtime      string              `json:"-"`
+	RuntimeHome  string              `json:"-"`
+	AppDir       string              `json:"-"`
+	NestedApps   bool                `json:"-"`
+	Builtin      string              `json:"-"`
+	LibraryDirs  []string            `json:"-"`
+	Catalog      string              `json:"-"`
+	BrewFormula  string              `json:"-"`
+	Formula      string              `json:"-"`
+	Prefixes     []string            `json:"-"`
+	Bins         map[string][]string `json:"-"`
+	InstallNeeds []string            `json:"-"`
 }
 
 type Registry struct {

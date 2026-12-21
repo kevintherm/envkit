@@ -42,33 +42,16 @@ func (s Scanner) Installed(ctx context.Context, m boundary.Module) ([]domain.Ins
 		if err != nil {
 			return err
 		}
-		version, err := installedVersion(m.Name, real, rawVersion)
-		if err != nil {
-			return nil
-		}
 		if seen[real] {
 			return nil
 		}
-		bins := make(map[string]string)
-		for name, locations := range m.Bins {
-			for _, location := range locations {
-				if !filepath.IsLocal(location) {
-					return fmt.Errorf("invalid binary location %q", location)
-				}
-				path := filepath.Join(real, location)
-				info, err := os.Stat(path)
-				if err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0111 != 0 {
-					bins[name] = path
-					break
-				}
-				if err != nil && !errors.Is(err, fs.ErrNotExist) {
-					return err
-				}
-			}
+		install, err := ReadInstall(m, real, rawVersion, source)
+		if err != nil {
+			return err
 		}
-		if len(bins) > 0 {
+		if len(install.Bins) > 0 {
 			seen[real] = true
-			found = append(found, domain.Install{Module: m.Name, Version: version, Root: real, Source: source, Bins: bins, Library: apacheLibrary(real, m.LibraryDirs)})
+			found = append(found, install)
 		}
 		return nil
 	}
@@ -127,6 +110,10 @@ func scanApps(ctx context.Context, dir, source string, m boundary.Module, add ad
 	if appDir == "" {
 		appDir = m.Name
 	}
+	names := append([]string{m.Name}, m.Prefixes...)
+	if !slices.Contains(names, appDir) {
+		names = append(names, appDir)
+	}
 	return entries(ctx, dir, func(entry os.DirEntry) error {
 		if entry.Name() == appDir && m.NestedApps {
 			nested := filepath.Join(dir, entry.Name())
@@ -134,7 +121,7 @@ func scanApps(ctx context.Context, dir, source string, m boundary.Module, add ad
 				return add(filepath.Join(nested, version.Name()), version.Name(), source)
 			})
 		}
-		for _, prefix := range append([]string{m.Name}, m.Prefixes...) {
+		for _, prefix := range names {
 			if version, ok := strings.CutPrefix(entry.Name(), prefix+"-"); ok {
 				if err := add(filepath.Join(dir, entry.Name()), version, source); err != nil {
 					return err

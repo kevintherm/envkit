@@ -103,3 +103,6 @@ The [P6 smoke test](../scripts/smoke.sh) runs both items.
 | Item | Status | Notes |
 |---|---|---|
 | Install the prototype beside FlyEnv | done | 2026-12-21, the user accepted the prototype; `scripts/install.sh` built it to `~/.local/bin/devkit` ([ADR 0011](decisions/0011-install-target.md)) |
+| Install module binaries | done | 2026-12-21, published Node.js and nginx binaries installed into scratch devkit state. The catalog pass also installed Caddy, FrankenPHP, Go, Swoole CLI, RoadRunner, Numa, Cloudflared, Mailpit, MinIO and RustFS. PHP, MySQL, Java and mkcert used explicit checksums. The real Homebrew test reused Redis. A fresh formula install ran against a temporary Cellar fixture to avoid changing the shared prefix. See [ADR 0013](decisions/0013-module-install.md) and the [catalog findings](findings/online-catalog.md). |
+
+The install verification used scratch homes. The race integration suite skipped modules without binaries at discovery time. Podman had no installed client and Pure-FTPd required cached sudo credentials. A second pass used catalog-installed binaries for the remaining smoke tests.

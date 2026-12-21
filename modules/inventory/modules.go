@@ -25,7 +25,7 @@ func Registry(executable string) boundary.Registry {
 			Bins:     map[string][]string{"php": {"bin/php", "php"}, "php-fpm": {"sbin/php-fpm", "bin/php-fpm", "php-fpm"}}},
 		{Name: "mysql", Service: mysql.Service(), Kind: "service", Phase: 1, Formula: "mysql", Catalog: "mysql",
 			Bins: map[string][]string{"mysqld": {"bin/mysqld", "libexec/bin/mysqld"}}},
-		{Name: "postgresql", Service: postgresql.Service(), Kind: "service", Phase: 1, Formula: "postgresql", Catalog: "postgresql",
+		{Name: "postgresql", Service: postgresql.Service(), Kind: "service", Phase: 1, Formula: "postgresql", BrewFormula: "postgresql@18", Catalog: "postgresql", InstallNeeds: []string{"initdb"},
 			Bins: map[string][]string{"postgres": {"bin/postgres", "libexec/bin/postgres"}, "initdb": {"bin/initdb", "libexec/bin/initdb"}}},
 		{Name: "redis", Service: redis.Service(), Kind: "service", Phase: 1, Formula: "redis", Catalog: "redis",
 			Bins: map[string][]string{"redis-server": {"bin/redis-server", "redis-server"}}},

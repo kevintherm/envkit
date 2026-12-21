@@ -19,9 +19,30 @@ func (l Layout) Open(ctx context.Context, create bool) (*os.Root, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := validateStateRoot(root); err != nil {
+		return nil, err
+	}
+	if create {
+		if err := os.MkdirAll(root, 0700); err != nil {
+			return nil, err
+		}
+	}
+	return os.OpenRoot(root)
+}
+
+// Validate checks a proposed state root without creating or opening it.
+func (l Layout) Validate() error {
+	root, err := canonical(l.Root)
+	if err != nil {
+		return err
+	}
+	return validateStateRoot(root)
+}
+
+func validateStateRoot(root string) error {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	protected := []string{
 		FlyEnvRoot(),
@@ -35,23 +56,18 @@ func (l Layout) Open(ctx context.Context, create bool) (*os.Root, error) {
 	for _, path := range protected {
 		target, err := canonical(path)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if contains(target, root) || contains(root, target) {
-			return nil, fmt.Errorf("devkit state %q overlaps FlyEnv path %q", root, target)
+			return fmt.Errorf("devkit state %q overlaps FlyEnv path %q", root, target)
 		}
 	}
 	for part := root; part != filepath.Dir(part); part = filepath.Dir(part) {
 		if strings.EqualFold(filepath.Base(part), "FlyEnv.app") {
-			return nil, fmt.Errorf("devkit state cannot be inside FlyEnv.app")
+			return fmt.Errorf("devkit state cannot be inside FlyEnv.app")
 		}
 	}
-	if create {
-		if err := os.MkdirAll(root, 0700); err != nil {
-			return nil, err
-		}
-	}
-	return os.OpenRoot(root)
+	return nil
 }
 
 func contains(parent, child string) bool {

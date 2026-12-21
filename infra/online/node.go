@@ -57,7 +57,7 @@ func (c Catalog) nodeVersions(ctx context.Context) ([]domain.Release, error) {
 			continue
 		}
 		dir := "v" + string(version)
-		url := fmt.Sprintf("%s%s/node-%s-%s.tar.xz", nodeDist, dir, dir, platform)
+		url := fmt.Sprintf("%s%s/node-%s-%s.tar.gz", nodeDist, dir, dir, platform)
 		releases = append(releases, domain.Release{Version: version, URL: url})
 	}
 	slices.SortStableFunc(releases, func(a, b domain.Release) int { return b.Version.Compare(a.Version) })

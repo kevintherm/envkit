@@ -14,6 +14,8 @@ type Inventory struct {
 	Registry  boundary.Registry
 	Discovery boundary.Discovery
 	Catalog   boundary.Catalog
+	Archives  boundary.ArchiveInstaller
+	Brew      boundary.BrewInstaller
 	Processes boundary.ProcessRunner
 }
 
