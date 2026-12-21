@@ -1,0 +1,12 @@
+- title: Overview
+  path: /
+- title: Getting started
+  path: /getting-started/
+- title: Modules and versions
+  path: /modules/
+- title: Services and sites
+  path: /services/
+- title: Move from FlyEnv
+  path: /migration/
+- title: Automation and MCP
+  path: /automation/

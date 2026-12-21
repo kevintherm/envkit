@@ -1,0 +1,47 @@
+---
+title: Services and sites
+description: Run services on local ports, serve a project, and manage a stack as a group.
+permalink: /services/
+---
+
+## Start and stop a service
+
+Use `envkit status` to see which services have an installed binary. With Redis installed, this example uses an explicit local port:
+
+```sh
+envkit start redis --port 16379
+envkit status redis
+envkit stop redis
+```
+
+A port override applies to that start. To save a service setting, use `envkit config set`, then restart the service. For an occupied port, inspect the reported process and choose an unused port.
+
+## Serve a local site
+
+With nginx installed, create a document root and add a virtual host:
+
+```sh
+mkdir -p public
+printf '<h1>It works</h1>\n' > public/index.html
+envkit site add demo.test "$PWD/public"
+envkit start nginx --port 18080
+curl -H 'Host: demo.test' http://127.0.0.1:18080/
+envkit stop nginx
+```
+
+From a browser, run `envkit hosts sync` to map `demo.test` to loopback, then open your local URL while nginx is running. Updating the system hosts file can require administrator access.
+
+To create a TLS site, pass `--tls` when adding it. You can trust the envkit CA on macOS with `envkit ca trust`, or use the PEM path printed by `envkit ca init` for a specific client. For PHP projects, add the site with a PHP major.minor selector such as `--php 8.3` and start the matching PHP-FPM service.
+
+## Group a stack
+
+Once nginx and Redis are installed, put them in a named group:
+
+```sh
+envkit group create web
+envkit group add web nginx redis
+envkit group up web
+envkit group down web
+```
+
+A group starts services in member order and stops them in reverse order. It uses each member's configured port.

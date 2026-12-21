@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <title>{{ page.title | escape }} · envkit</title>
+  <link rel="stylesheet" href="{{ '/assets/docs.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="{{ '/' | relative_url }}">envkit</a>
+      <a href="https://github.com/kevintherm/envkit">GitHub</a>
+    </div>
+  </header>
+  <div class="layout">
+    <nav aria-label="Documentation">
+      <ul>
+        {% for entry in site.data.navigation %}
+        <li>
+          <a href="{{ entry.path | relative_url }}"{% if page.url == entry.path %} aria-current="page"{% endif %}>{{ entry.title | escape }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <main id="content" tabindex="-1">
+      <h1>{{ page.title | escape }}</h1>
+      {% if page.description %}<p class="lead">{{ page.description | escape }}</p>{% endif %}
+      {{ content }}
+    </main>
+  </div>
+</body>
+</html>
