@@ -24,6 +24,7 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 				if _, err := services.Run(ctx, "start", []string{"nginx"}, 0); err != nil && !errors.Is(err, domain.ErrAlreadyRunning) {
 					return err
 				}
+				warnUnresolvedHost(ctx, sites, site.Domain, cmd.ErrOrStderr())
 				return admin.RunDev(ctx, site, cmd.OutOrStdout())
 			})
 		},

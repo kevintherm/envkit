@@ -43,6 +43,6 @@ Open `https://myapp.test/`. If you haven't set up [portless nginx sites]({{ '/se
 - If a build fails, envkit prints the compiler error and keeps the previous backend running until the next save.
 - Vite output and Go output share the terminal. Press Ctrl-C to stop Vite, the backend and their child processes.
 
-The command starts nginx if needed and leaves it running after you exit.
+The command starts nginx if needed and leaves it running after you exit. If the hostname doesn't resolve to the address envkit manages, `envkit dev` prints a warning at startup. Run `envkit hosts sync` and reload the page.
 
 `envkit site list` shows development sites with `dev:` in the root column. Remove one with `envkit site rm myapp.test`.
