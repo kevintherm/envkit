@@ -34,7 +34,7 @@ Content-Type: application/json
   - the Docker Hub API (`hub.docker.com/v2/repositories/<repo>/tags`)
   - the Quay API
 - Cloudflare tunnel: the Cloudflare API v4 (`api.cloudflare.com/client/v4`), which needs a user token.
-- Pure-FTPd, the DNS server and ftp-srv don't use the catalog. The DNS server and ftp-srv were in-process JS in FlyEnv and become native Go in devkit.
+- Pure-FTPd, the DNS server and ftp-srv don't use the catalog. The DNS server and ftp-srv were in-process JS in FlyEnv and become native Go in envkit.
 
 On 2026-12-21, the nginx query from the Go CLI returned HTTP 201 with application code 200. The [catalog adapter](../../infra/online/catalog.go) handles the HTTP status and application code independently.
 

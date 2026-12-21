@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // metricsPort serves cloudflared's /ready endpoint on loopback; it doubles
@@ -22,7 +22,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 	if in.Env["TUNNEL_TOKEN"] == "" {
 		return domain.ServicePlan{}, fmt.Errorf("cloudflare-tunnel was not provisioned")
 	}
-	// The pid file path is the ownership marker: it sits under DEVKIT_HOME and
+	// The pid file path is the ownership marker: it sits under ENVKIT_HOME and
 	// is unique to this instance.
 	pidfile := filepath.Join(in.Paths.Run, string(in.ID)+".cloudflared.pid")
 	return domain.ServicePlan{

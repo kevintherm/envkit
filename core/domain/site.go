@@ -32,8 +32,8 @@ func (s Site) Validate() error {
 	if !filepath.IsAbs(s.DocumentRoot) || strings.ContainsAny(s.DocumentRoot, "$\r\n\x00") {
 		return fmt.Errorf("invalid site document root %q", s.DocumentRoot)
 	}
-	if s.CA != "" && s.CA != CADevkit && s.CA != CAMkcert {
-		return fmt.Errorf("site certificate authority must be %q or %q", CADevkit, CAMkcert)
+	if s.CA != "" && s.CA != CAEnvkit && s.CA != CAMkcert && s.CA != legacyCA {
+		return fmt.Errorf("site certificate authority must be %q or %q", CAEnvkit, CAMkcert)
 	}
 	if s.CA != "" && !s.TLS {
 		return fmt.Errorf("a certificate authority applies only to TLS sites")
@@ -48,8 +48,9 @@ func (s Site) Validate() error {
 }
 
 const (
-	CADevkit = "devkit"
+	CAEnvkit = "envkit"
 	CAMkcert = "mkcert"
+	legacyCA = "devkit"
 )
 
 type SiteBinding struct {

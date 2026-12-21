@@ -1,6 +1,6 @@
-// Package pureftpd runs Pure-FTPd for devkit's virtual FTP users. Stock
+// Package pureftpd runs Pure-FTPd for envkit's virtual FTP users. Stock
 // builds call setgroups(2) at login, so the daemon has to start as root:
-// devkit starts it through sudo and tracks the PID it writes.
+// envkit starts it through sudo and tracks the PID it writes.
 package pureftpd
 
 import (
@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
-// FlyEnv binds 21 with passive ports 39000-40000. devkit stays off both so
+// FlyEnv binds 21 with passive ports 39000-40000. envkit stays off both so
 // the two can run side by side.
 const (
 	defaultPort  = 2121
@@ -20,7 +20,7 @@ const (
 	passiveEnd   = 40199
 )
 
-const reason = "devkit needs sudo to start pure-ftpd: it must run as root to switch to each FTP account's user."
+const reason = "envkit needs sudo to start pure-ftpd: it must run as root to switch to each FTP account's user."
 
 func Service() *boundary.Service {
 	return &boundary.Service{Binary: "pure-ftpd", DefaultPort: defaultPort, FTPAccounts: true, Stop: domain.Terminate, Plan: plan}
@@ -36,7 +36,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 	pdb := filepath.Join(in.Paths.Server, "pureftpd.pdb")
 	// Pure-FTPd's config parser splits on whitespace.
 	if strings.ContainsAny(in.Paths.Server+in.Paths.PID, " \t\r\n") {
-		return domain.ServicePlan{}, fmt.Errorf("pure-ftpd cannot use a DEVKIT_HOME path with spaces")
+		return domain.ServicePlan{}, fmt.Errorf("pure-ftpd cannot use a ENVKIT_HOME path with spaces")
 	}
 	var users strings.Builder
 	users.WriteString(domain.ManagedHeader)

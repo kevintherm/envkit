@@ -39,7 +39,7 @@ func (f Files) ImportData(ctx context.Context, src, dst string) error {
 	}
 	if err := root.Remove(name); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		// Remove only succeeds on an empty directory or a stray file.
-		return fmt.Errorf("devkit already has data at %s; it is left untouched", dst)
+		return fmt.Errorf("envkit already has data at %s; it is left untouched", dst)
 	}
 	staging := name + ".importing-" + rand.Text()[:8]
 	stagingPath := filepath.Join(f.Layout.Root, staging)

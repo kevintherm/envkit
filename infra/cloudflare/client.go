@@ -17,7 +17,7 @@ import (
 const defaultBase = "https://api.cloudflare.com/client/v4"
 
 type Client struct {
-	// Base overrides the API root. Empty means DEVKIT_CLOUDFLARE_API, then
+	// Base overrides the API root. Empty means ENVKIT_CLOUDFLARE_API, then
 	// the public API; the variable exists for proxies and lifecycle tests.
 	Base string
 }
@@ -39,12 +39,15 @@ type envelope struct {
 func (c Client) do(ctx context.Context, token, method, path string, query url.Values, body, out any) (envelope, error) {
 	base := c.Base
 	if base == "" {
+		base = os.Getenv("ENVKIT_CLOUDFLARE_API")
+	}
+	if base == "" {
 		base = os.Getenv("DEVKIT_CLOUDFLARE_API")
 	}
 	if base == "" {
 		base = defaultBase
 	} else if !strings.HasPrefix(base, "https://") && !strings.HasPrefix(base, "http://127.0.0.1:") {
-		return envelope{}, fmt.Errorf("DEVKIT_CLOUDFLARE_API must be https or a loopback test server")
+		return envelope{}, fmt.Errorf("ENVKIT_CLOUDFLARE_API must be https or a loopback test server")
 	}
 	target := base + path
 	if len(query) != 0 {

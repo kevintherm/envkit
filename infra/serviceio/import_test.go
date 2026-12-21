@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestImportData(t *testing.T) {
@@ -49,7 +49,7 @@ func TestImportData(t *testing.T) {
 		t.Fatalf("second import = %v", err)
 	}
 	if err := files.ImportData(ctx, src, filepath.Join(t.TempDir(), "outside")); err == nil {
-		t.Fatal("imported outside DEVKIT_HOME")
+		t.Fatal("imported outside ENVKIT_HOME")
 	}
 	leftovers, _ := filepath.Glob(filepath.Join(state, "data", "mysql", "*.importing-*"))
 	if len(leftovers) != 0 {

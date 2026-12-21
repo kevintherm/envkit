@@ -12,7 +12,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // startElevated runs a self-daemonizing binary through sudo, then adopts the
@@ -47,7 +47,7 @@ func (r Runner) startElevated(ctx context.Context, dir *os.Root, name string, sp
 		return result, err
 	}
 	if snap.started == "" || !hasMarker(snap.command, spec.Marker) {
-		return result, fmt.Errorf("start %s: PID %d from %s is not the service devkit started", spec.ID, pid, pidFile)
+		return result, fmt.Errorf("start %s: PID %d from %s is not the service envkit started", spec.ID, pid, pidFile)
 	}
 	return r.save(startCtx, dir, name, spec.ID, record{PID: pid, Started: snap.started, Marker: spec.Marker, Elevated: true})
 }
@@ -69,11 +69,11 @@ func waitPID(ctx context.Context, dir *os.Root, name string) (int, error) {
 }
 
 // killElevated signals a root process through sudo. The caller has already
-// verified that the PID still runs the command devkit started.
+// verified that the PID still runs the command envkit started.
 func (r Runner) killElevated(ctx context.Context, rec record, sig syscall.Signal) error {
 	if r.Elevate == nil {
 		return fmt.Errorf("PID %d runs as root and no sudo adapter is set", rec.PID)
 	}
-	reason := fmt.Sprintf("devkit needs sudo to signal PID %d, which it started as root.", rec.PID)
+	reason := fmt.Sprintf("envkit needs sudo to signal PID %d, which it started as root.", rec.PID)
 	return r.Elevate(ctx, reason, "/bin/kill", "-"+strconv.Itoa(int(sig)), strconv.Itoa(rec.PID))
 }

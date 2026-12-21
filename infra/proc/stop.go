@@ -9,8 +9,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 func (r Runner) Stop(ctx context.Context, id domain.InstanceID, signal domain.Signal) error {

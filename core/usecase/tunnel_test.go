@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func newTunnel(t *testing.T, api *fakeCloudflare, routes ...domain.TunnelRoute) Tunnel {

@@ -4,16 +4,16 @@ package inventory
 import (
 	"slices"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/modules/apache"
-	"github.com/kevintherm/devkit/modules/caddy"
-	"github.com/kevintherm/devkit/modules/frankenphp"
-	"github.com/kevintherm/devkit/modules/httpserve"
-	"github.com/kevintherm/devkit/modules/mysql"
-	"github.com/kevintherm/devkit/modules/nginx"
-	"github.com/kevintherm/devkit/modules/php"
-	"github.com/kevintherm/devkit/modules/postgresql"
-	"github.com/kevintherm/devkit/modules/redis"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/modules/apache"
+	"github.com/kevintherm/envkit/modules/caddy"
+	"github.com/kevintherm/envkit/modules/frankenphp"
+	"github.com/kevintherm/envkit/modules/httpserve"
+	"github.com/kevintherm/envkit/modules/mysql"
+	"github.com/kevintherm/envkit/modules/nginx"
+	"github.com/kevintherm/envkit/modules/php"
+	"github.com/kevintherm/envkit/modules/postgresql"
+	"github.com/kevintherm/envkit/modules/redis"
 )
 
 func Registry(executable string) boundary.Registry {

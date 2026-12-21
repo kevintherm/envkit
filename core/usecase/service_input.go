@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // input resolves everything a module's Plan needs. It runs only for start and

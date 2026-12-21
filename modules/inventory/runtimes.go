@@ -1,8 +1,8 @@
 package inventory
 
 import (
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/modules/roadrunner"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/modules/roadrunner"
 )
 
 func runtimes() []boundary.Module {

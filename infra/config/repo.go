@@ -9,8 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 type Repo struct {

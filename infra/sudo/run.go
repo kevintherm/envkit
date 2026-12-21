@@ -29,7 +29,7 @@ func Run(ctx context.Context, reason string, input io.Reader, args ...string) er
 	if ctx.Value(nonInteractiveKey{}) != nil {
 		if err := run(ctx, input, os.Stderr, "/usr/bin/sudo", append([]string{"-n", "--"}, args...)...); err != nil {
 			// sudo caches credentials per terminal, so a `sudo -v` elsewhere doesn't help here.
-			return fmt.Errorf("%s It can't ask for a password here: run the same devkit command in a terminal (%w)",
+			return fmt.Errorf("%s It can't ask for a password here: run the same envkit command in a terminal (%w)",
 				strings.TrimSpace(reason), err)
 		}
 		return nil

@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestReadyPathWaitsForHTTP200(t *testing.T) {

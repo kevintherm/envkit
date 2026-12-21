@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/discover"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/discover"
 )
 
 func findArchiveInstall(ctx context.Context, files *os.Root, m boundary.Module, version domain.Version) (string, domain.Install, error) {
@@ -22,7 +22,7 @@ func findArchiveInstall(ctx context.Context, files *os.Root, m boundary.Module, 
 	base := "."
 	for {
 		dir := filepath.Join(files.Name(), base)
-		found, err := discover.ReadInstall(m, dir, string(version), "devkit")
+		found, err := discover.ReadInstall(m, dir, string(version), "envkit")
 		if err != nil {
 			return "", domain.Install{}, err
 		}

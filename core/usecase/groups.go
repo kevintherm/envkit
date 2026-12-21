@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func (s Services) Groups(ctx context.Context) ([]domain.Group, error) {

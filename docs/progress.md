@@ -7,7 +7,7 @@ This is the only place where status is tracked. Statuses are `todo`, `doing`, `d
 | Item | Status | Notes |
 |---|---|---|
 | Branch `go-rewrite`; old TS/Electron tree removed, LICENSE kept | done | 2026-12-21, uncommitted |
-| Go workspace: `core`, `infra`, `modules`, `apps/devkit` | done | 2026-12-21 |
+| Go workspace: `core`, `infra`, `modules`, `apps/envkit` | done | 2026-12-21 |
 | Docs structure + `scripts/check-lines.sh` | done | 2026-12-21 |
 | `infra/paths` | done | 2026-12-21, FlyEnv overlap and symlink tests |
 | `core/domain` | done | 2026-12-21, version ordering and foundation types |
@@ -16,7 +16,7 @@ This is the only place where status is tracked. Statuses are `todo`, `doing`, `d
 | `infra/proc` + `infra/portprobe` | done | 2026-12-21, detached lifecycle and occupied-port integration tests passed on macOS |
 | `infra/discover` | done | 2026-12-21, verified against fixtures and local P1 installs |
 | `infra/online` | done | 2026-12-21, one-env catalog tested with a local HTTP fixture and a live nginx query |
-| `apps/devkit` wire + CLI skeleton | done | 2026-12-21, status verified with a scratch home against local P1 installs |
+| `apps/envkit` wire + CLI skeleton | done | 2026-12-21, status verified with a scratch home against local P1 installs |
 | `scripts/smoke.sh` | done | 2026-12-21, P0 CLI smoke passed. |
 
 ## P1: current stack
@@ -102,8 +102,9 @@ The [P6 smoke test](../scripts/smoke.sh) runs both items.
 
 | Item | Status | Notes |
 |---|---|---|
-| Install the prototype beside FlyEnv | done | 2026-12-21, the user accepted the prototype; `scripts/install.sh` built it to `~/.local/bin/devkit` ([ADR 0011](decisions/0011-install-target.md)) |
-| Install module binaries | done | 2026-12-21, published Node.js and nginx binaries installed into scratch devkit state. The catalog pass also installed Caddy, FrankenPHP, Go, Swoole CLI, RoadRunner, Numa, Cloudflared, Mailpit, MinIO and RustFS. PHP, MySQL, Java and mkcert used explicit checksums. The real Homebrew test reused Redis. A fresh formula install ran against a temporary Cellar fixture to avoid changing the shared prefix. See [ADR 0013](decisions/0013-module-install.md) and the [catalog findings](findings/online-catalog.md). |
+| Install the prototype beside FlyEnv | done | 2026-12-21, the user accepted and installed the prototype ([ADR 0011](decisions/0011-install-target.md)) |
+| Install module binaries | done | 2026-12-21, published Node.js and nginx binaries installed into scratch envkit state. The catalog pass also installed Caddy, FrankenPHP, Go, Swoole CLI, RoadRunner, Numa, Cloudflared, Mailpit, MinIO and RustFS. PHP, MySQL, Java and mkcert used explicit checksums. The real Homebrew test reused Redis. A fresh formula install ran against a temporary Cellar fixture to avoid changing the shared prefix. See [ADR 0013](decisions/0013-module-install.md) and the [catalog findings](findings/online-catalog.md). |
+| Promote the Go rewrite to the default branch | done | 2026-12-21, `main` carries the Go rewrite and `legacy` preserves the FlyEnv TypeScript tree. |
+| Rename the Go project to envkit | done | 2026-12-21, renamed the CLI and Go workspace paths. Existing state remains readable under [ADR 0014](decisions/0014-envkit-name.md). The integration suite passed with skips for optional modules whose executables were unavailable. |
 
 The install verification used scratch homes. The race integration suite skipped modules without binaries at discovery time. Podman had no installed client and Pure-FTPd required cached sudo credentials. A second pass used catalog-installed binaries for the remaining smoke tests.
-| Promote the Go rewrite to the default branch | done | 2026-12-21, `main` carries the Go rewrite and `legacy` preserves the FlyEnv TypeScript tree. |

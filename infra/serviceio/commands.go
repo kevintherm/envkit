@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
-// commands runs a plan's preparation commands from DEVKIT_HOME, with HOME and
+// commands runs a plan's preparation commands from ENVKIT_HOME, with HOME and
 // TMPDIR there too, so they cannot drop files elsewhere by accident.
 func (f Files) commands(ctx context.Context, commands []domain.Command) error {
 	for _, command := range commands {

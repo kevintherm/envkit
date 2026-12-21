@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // Podman drives the user's podman CLI: machines, containers and images. It

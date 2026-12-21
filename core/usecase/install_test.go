@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type installCatalog []domain.Release

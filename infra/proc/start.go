@@ -14,8 +14,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 func (r Runner) Start(ctx context.Context, spec domain.ProcessSpec) (domain.Status, error) {
@@ -24,7 +24,7 @@ func (r Runner) Start(ctx context.Context, spec domain.ProcessSpec) (domain.Stat
 		!slices.ContainsFunc(spec.Args, func(arg string) bool {
 			return arg == spec.Marker || strings.HasSuffix(arg, "="+spec.Marker)
 		}) {
-		return result, fmt.Errorf("start %s requires an absolute binary and a devkit state path in its arguments", spec.ID)
+		return result, fmt.Errorf("start %s requires an absolute binary and a envkit state path in its arguments", spec.ID)
 	}
 	dir, err := r.open(ctx, spec.ID, true)
 	if err != nil {

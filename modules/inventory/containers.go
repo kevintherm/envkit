@@ -1,8 +1,8 @@
 package inventory
 
-import "github.com/kevintherm/devkit/core/boundary"
+import "github.com/kevintherm/envkit/core/boundary"
 
-// containers lists the P6 podman tool. devkit drives the user's podman CLI;
+// containers lists the P6 podman tool. envkit drives the user's podman CLI;
 // FlyEnv used podman from PATH as well.
 func containers() []boundary.Module {
 	return []boundary.Module{

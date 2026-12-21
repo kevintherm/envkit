@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 func (f Files) initialize(ctx context.Context, root *os.Root, spec domain.Initialization) error {
@@ -40,7 +40,7 @@ func (f Files) initialize(ctx context.Context, root *os.Root, spec domain.Initia
 		return err
 	}
 	if len(entries) > 0 {
-		return fmt.Errorf("%s contains data without a successful devkit initialization marker", spec.Data)
+		return fmt.Errorf("%s contains data without a successful envkit initialization marker", spec.Data)
 	}
 	log, err := f.relative(spec.Log)
 	if err != nil {

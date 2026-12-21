@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestPlanMapsSitesToLoopback(t *testing.T) {
 	in := domain.ServiceInput{ID: "dns", Port: 10053, Hosts: []string{"a.test", "b.test"},
-		Paths: domain.ServicePaths{Server: "/state/server/dns"}, Install: domain.Install{Bins: map[string]string{"devkit": "/bin/devkit"}}}
+		Paths: domain.ServicePaths{Server: "/state/server/dns"}, Install: domain.Install{Bins: map[string]string{"envkit": "/bin/envkit"}}}
 	plan, err := Service().Plan(in)
 	if err != nil {
 		t.Fatal(err)

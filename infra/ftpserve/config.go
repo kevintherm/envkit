@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
-// load reads the managed worker config, which must live under DEVKIT_HOME and
+// load reads the managed worker config, which must live under ENVKIT_HOME and
 // keep its managed header.
 func load(ctx context.Context, layout paths.Layout, config string) (domain.FTPServerConfig, error) {
 	var cfg domain.FTPServerConfig
@@ -22,7 +22,7 @@ func load(ctx context.Context, layout paths.Layout, config string) (domain.FTPSe
 	defer state.Close()
 	name, err := filepath.Rel(layout.Root, config)
 	if err != nil || !filepath.IsLocal(name) {
-		return cfg, fmt.Errorf("ftp config must be under DEVKIT_HOME")
+		return cfg, fmt.Errorf("ftp config must be under ENVKIT_HOME")
 	}
 	data, err := state.ReadFile(name)
 	if err != nil {

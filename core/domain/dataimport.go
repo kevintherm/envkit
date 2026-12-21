@@ -8,7 +8,7 @@ type FlyEnvData struct {
 	Dir     string `json:"dir"`
 }
 
-// DataImport reports a finished copy of FlyEnv data into devkit state.
+// DataImport reports a finished copy of FlyEnv data into envkit state.
 type DataImport struct {
 	Module  string  `json:"module"`
 	Version Version `json:"version"`

@@ -1,12 +1,14 @@
-// Package paths resolves every on-disk location devkit uses.
+// Package paths resolves every on-disk location envkit uses.
 //
-// Everything devkit writes lives under one root (DEVKIT_HOME, default
-// ~/Library/DevKit on macOS, ~/.local/share/devkit elsewhere). FlyEnv's own
+// Everything envkit writes lives under one root (ENVKIT_HOME, default
+// ~/Library/EnvKit on macOS, ~/.local/share/envkit elsewhere). FlyEnv's own
 // directories are only ever read.
 package paths
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,18 +22,30 @@ type Layout struct {
 }
 
 func Resolve() Layout {
-	if v := os.Getenv("DEVKIT_HOME"); v != "" {
-		abs, err := filepath.Abs(v)
+	override := os.Getenv("ENVKIT_HOME")
+	if override == "" {
+		override = os.Getenv("DEVKIT_HOME")
+	}
+	if override != "" {
+		abs, err := filepath.Abs(override)
 		if err == nil {
 			return Layout{Root: abs}
 		}
-		return Layout{Root: v}
+		return Layout{Root: override}
 	}
 	home, _ := os.UserHomeDir()
+	parent, name, oldName := filepath.Join(home, ".local", "share"), "envkit", "devkit"
 	if runtime.GOOS == "darwin" {
-		return Layout{Root: filepath.Join(home, "Library", "DevKit")}
+		parent, name, oldName = filepath.Join(home, "Library"), "EnvKit", "DevKit"
 	}
-	return Layout{Root: filepath.Join(home, ".local", "share", "devkit")}
+	root := filepath.Join(parent, name)
+	if _, err := os.Lstat(root); errors.Is(err, fs.ErrNotExist) {
+		oldRoot := filepath.Join(parent, oldName)
+		if _, err := os.Lstat(oldRoot); !errors.Is(err, fs.ErrNotExist) {
+			root = oldRoot
+		}
+	}
+	return Layout{Root: root}
 }
 
 func (l Layout) Config() string { return filepath.Join(l.Root, "config.json") }
@@ -153,7 +167,7 @@ const RoadRunnerProjectFile = ".rr.yaml"
 
 func StandardGoRoot() string { return "/usr/local/go" }
 
-// Mkcert keeps mkcert-issued site pairs apart from devkit's own CA directory.
+// Mkcert keeps mkcert-issued site pairs apart from envkit's own CA directory.
 func (l Layout) Mkcert() string                       { return filepath.Join(l.Root, "certs", "mkcert") }
 func (l Layout) MkcertCertificate(name string) string { return filepath.Join(l.Mkcert(), name+".pem") }
 func (l Layout) Secrets() string                      { return filepath.Join(l.Root, "secrets") }

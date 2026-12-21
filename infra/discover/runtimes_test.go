@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestFlyEnvNodeLayout(t *testing.T) {
@@ -20,7 +20,7 @@ func TestFlyEnvNodeLayout(t *testing.T) {
 	if err := os.WriteFile(bin, nil, 0700); err != nil {
 		t.Fatal(err)
 	}
-	scanner := Scanner{Paths: paths.Layout{Root: filepath.Join(dir, "devkit")}, FlyEnv: fly}
+	scanner := Scanner{Paths: paths.Layout{Root: filepath.Join(dir, "envkit")}, FlyEnv: fly}
 	got, err := scanner.Installed(context.Background(), boundary.Module{Name: "node", NestedApps: true,
 		AppDir: "nodejs", Bins: map[string][]string{"node": {"bin/node"}}})
 	if err != nil || len(got) != 1 || got[0].Version != "22.15.0" {

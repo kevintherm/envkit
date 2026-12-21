@@ -16,9 +16,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 type Authority struct{ Paths paths.Layout }
@@ -95,7 +95,7 @@ func (a Authority) rootPair(ctx context.Context, dir *os.Root, now time.Time) (*
 	cert, key, err := readPair(dir, name)
 	if err == nil {
 		if !cert.IsCA || cert.CheckSignatureFrom(cert) != nil || !now.Before(cert.NotAfter) {
-			return nil, nil, fmt.Errorf("devkit root CA is invalid or expired")
+			return nil, nil, fmt.Errorf("envkit root CA is invalid or expired")
 		}
 		return cert, key, nil
 	}
@@ -103,7 +103,7 @@ func (a Authority) rootPair(ctx context.Context, dir *os.Root, now time.Time) (*
 		return nil, nil, err
 	}
 	tmpl := &x509.Certificate{
-		Subject:   pkix.Name{CommonName: "DevKit Local Root CA"},
+		Subject:   pkix.Name{CommonName: "EnvKit Local Root CA"},
 		NotBefore: now.Add(-time.Minute), NotAfter: now.AddDate(5, 0, 0),
 		BasicConstraintsValid: true, IsCA: true, MaxPathLenZero: true,
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageCRLSign,

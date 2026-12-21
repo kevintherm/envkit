@@ -6,7 +6,7 @@ import (
 	"io"
 	"slices"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type InstallOptions struct {
@@ -22,7 +22,7 @@ func (i Inventory) Install(ctx context.Context, name, version string, opts Insta
 		return domain.Install{}, err
 	}
 	if m.Builtin != "" {
-		return domain.Install{}, fmt.Errorf("%s is built into devkit", name)
+		return domain.Install{}, fmt.Errorf("%s is built into envkit", name)
 	}
 	if opts.Brew {
 		if version != "" || opts.URL != "" || len(opts.SHA256) != 0 {
@@ -45,7 +45,7 @@ func (i Inventory) Install(ctx context.Context, name, version string, opts Insta
 		}
 		index := slices.IndexFunc(releases, func(r domain.Release) bool { return r.Version == v })
 		if index < 0 {
-			return domain.Install{}, fmt.Errorf("no download for %s %s on this platform. See devkit versions %s --online or use --brew if available", name, v, name)
+			return domain.Install{}, fmt.Errorf("no download for %s %s on this platform. See envkit versions %s --online or use --brew if available", name, v, name)
 		}
 		release = releases[index]
 	} else if len(opts.SHA256) == 0 {

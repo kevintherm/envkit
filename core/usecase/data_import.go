@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
-// FlyEnvDataSources lists FlyEnv database data that devkit can import.
+// FlyEnvDataSources lists FlyEnv database data that envkit can import.
 func (s Services) FlyEnvDataSources(ctx context.Context) ([]domain.FlyEnvData, error) {
 	if s.FlyEnv == nil {
 		return nil, nil
@@ -17,7 +17,7 @@ func (s Services) FlyEnvDataSources(ctx context.Context) ([]domain.FlyEnvData, e
 }
 
 // ImportFlyEnvData copies FlyEnv's data for the module's selected version
-// into devkit's empty data directory. FlyEnv's copy is only read. The data
+// into envkit's empty data directory. FlyEnv's copy is only read. The data
 // keeps FlyEnv's users and passwords.
 func (s Services) ImportFlyEnvData(ctx context.Context, name string) (domain.DataImport, error) {
 	result := domain.DataImport{Module: name}
@@ -85,7 +85,7 @@ func (s Services) ImportFlyEnvData(ctx context.Context, name string) (domain.Dat
 				return err
 			}
 			if status.State == "running" {
-				return fmt.Errorf("stop devkit's %s first (PID %d)", name, status.PID)
+				return fmt.Errorf("stop envkit's %s first (PID %d)", name, status.PID)
 			}
 			return s.Importer.ImportData(ctx, src.Dir, result.To)
 		})
@@ -93,6 +93,6 @@ func (s Services) ImportFlyEnvData(ctx context.Context, name string) (domain.Dat
 	if len(found) == 0 {
 		return result, fmt.Errorf("FlyEnv has no %s data", name)
 	}
-	return result, fmt.Errorf("FlyEnv has %s data for %s, but devkit's %s is %s; select a matching install with "+
-		"`devkit config set %s.version <version>`", name, strings.Join(found, ", "), name, install.Version, name)
+	return result, fmt.Errorf("FlyEnv has %s data for %s, but envkit's %s is %s; select a matching install with "+
+		"`envkit config set %s.version <version>`", name, strings.Join(found, ", "), name, install.Version, name)
 }

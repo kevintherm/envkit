@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestPlanBindsLoopbackPorts(t *testing.T) {

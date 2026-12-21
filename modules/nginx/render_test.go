@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
-func TestPlanKeepsNginxWritesUnderDevkitHome(t *testing.T) {
+func TestPlanKeepsNginxWritesUnderEnvkitHome(t *testing.T) {
 	plan, err := Plan(domain.ServiceInput{
 		ID: "nginx", Port: 18080,
 		Install: domain.Install{Bins: map[string]string{"nginx": "/FlyEnv/app/nginx"}},

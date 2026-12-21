@@ -6,7 +6,7 @@ import (
 	"io"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func (f Files) ProjectConfig(ctx context.Context, project string) ([]byte, error) {

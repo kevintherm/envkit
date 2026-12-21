@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func apacheLibrary(root string, candidates []string) string {

@@ -19,3 +19,4 @@ Template: **Context** (why the decision was needed), **Decision** (what was chos
 | [0011](0011-install-target.md) | Install target | Accepted |
 | [0012](0012-flyenv-data-import.md) | Import FlyEnv database data on request | Accepted |
 | [0013](0013-module-install.md) | Install module binaries | Accepted |
+| [0014](0014-envkit-name.md) | Rename the Go project to envkit | Accepted |

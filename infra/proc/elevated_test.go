@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 // TestElevatedLifecycle swaps sudo for a direct exec: the daemonize, PID

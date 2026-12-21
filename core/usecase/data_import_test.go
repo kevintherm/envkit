@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type versionDiscovery struct{ version domain.Version }
@@ -84,7 +84,7 @@ func TestImportFlyEnvData(t *testing.T) {
 	}{
 		"version mismatch": {"mysql", "9.4.0", "stopped", "", "FlyEnv has mysql data for 8.0, 26.10"},
 		"flyenv running":   {"mysql", "26.10.0", "stopped", "PID 7 uses it", "stop mysql in FlyEnv first"},
-		"devkit running":   {"mysql", "26.10.0", "running", "", "stop devkit's mysql first"},
+		"envkit running":   {"mysql", "26.10.0", "running", "", "stop envkit's mysql first"},
 		"not a database":   {"redis", "8.0.0", "stopped", "", "only mysql and postgresql"},
 		"no data":          {"postgresql", "17.1", "stopped", "", "for 16"},
 	} {

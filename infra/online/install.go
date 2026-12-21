@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/discover"
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/discover"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 type Installer struct {
@@ -44,7 +44,7 @@ func (i Installer) Install(ctx context.Context, m boundary.Module, r domain.Rele
 	}
 	info, err := home.Lstat(paths.AppsDir)
 	if err != nil || !info.IsDir() {
-		return domain.Install{}, fmt.Errorf("devkit app directory must be a directory inside DEVKIT_HOME")
+		return domain.Install{}, fmt.Errorf("envkit app directory must be a directory inside ENVKIT_HOME")
 	}
 	apps, err := home.OpenRoot(paths.AppsDir)
 	if err != nil {
@@ -60,7 +60,7 @@ func (i Installer) Install(ctx context.Context, m boundary.Module, r domain.Rele
 	dest := filepath.Join(i.Paths.Apps(), name)
 	if existing, err := apps.Lstat(name); err == nil {
 		if existing.IsDir() {
-			found, err := discover.ReadInstall(m, dest, string(version), "devkit")
+			found, err := discover.ReadInstall(m, dest, string(version), "envkit")
 			if err == nil && found.Version == version && m.HasInstallBinaries(found.Bins) {
 				return found, nil
 			}

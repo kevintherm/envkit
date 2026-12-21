@@ -14,9 +14,9 @@ import (
 	"sync"
 
 	ftpserver "github.com/fclairamb/ftpserverlib"
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/ftpauth"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/ftpauth"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 var errLogin = errors.New("invalid username or password")
@@ -72,7 +72,7 @@ func (d *driver) GetSettings() (*ftpserver.Settings, error) {
 }
 
 func (d *driver) ClientConnected(ftpserver.ClientContext) (string, error) {
-	return "devkit ftp-srv", nil
+	return "envkit ftp-srv", nil
 }
 
 func (d *driver) ClientDisconnected(cc ftpserver.ClientContext) {

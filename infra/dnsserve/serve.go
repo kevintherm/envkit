@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 	"github.com/miekg/dns"
 )
 

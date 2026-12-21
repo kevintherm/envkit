@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func Plan(in domain.ServiceInput, binary string, embedded bool) (domain.ServicePlan, error) {

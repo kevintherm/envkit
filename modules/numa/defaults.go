@@ -1,7 +1,7 @@
 package numa
 
 // Numa's own defaults bind 53, 80, 443 and 853, which need root and collide
-// with FlyEnv. devkit keeps every listener on unprivileged loopback ports.
+// with FlyEnv. envkit keeps every listener on unprivileged loopback ports.
 const (
 	defaultPort = 15353
 	apiPort     = 15380

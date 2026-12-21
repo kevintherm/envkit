@@ -5,14 +5,14 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 const WorkerCommand = "http-serve-worker"
 
 func Service() *boundary.Service {
-	return &boundary.Service{Binary: "devkit", DefaultPort: 8090, RootConfig: true, Stop: domain.Terminate, Plan: plan}
+	return &boundary.Service{Binary: "envkit", DefaultPort: 8090, RootConfig: true, Stop: domain.Terminate, Plan: plan}
 }
 
 func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
@@ -31,7 +31,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 		return domain.ServicePlan{}, err
 	}
 	return domain.ServicePlan{
-		Process: domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["devkit"], Marker: config, Args: []string{WorkerCommand, config}},
+		Process: domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["envkit"], Marker: config, Args: []string{WorkerCommand, config}},
 		Port:    domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: in.Port},
 		Stop:    domain.Terminate, Dirs: dirs,
 		Files: []domain.ManagedFile{{Path: config, Data: append([]byte(domain.ManagedHeader), data...)}},

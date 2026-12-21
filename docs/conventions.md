@@ -8,7 +8,7 @@
 
 ## Go
 
-- The toolchain is set in `go.work`. Module paths are `github.com/kevintherm/devkit/{core,infra,modules,apps/devkit}`.
+- The toolchain is set in `go.work`. Module paths are `github.com/kevintherm/envkit/{core,infra,modules,apps/envkit}`.
 - Prefer the standard library. Third-party packages need an ADR. The approved list lives in [ADR 0003](decisions/0003-dependencies.md).
 - Keep `gofmt` and `go vet` clean. If `staticcheck` is installed, it must be clean too.
 - Errors: wrap them with context (`fmt.Errorf("start nginx: %w", err)`). Define sentinel errors in `core/domain` (`ErrPortInUse`, `ErrNotOwned`, `ErrNotInstalled`). Panic only in `main`.
@@ -20,7 +20,7 @@
 
 ## CLI
 
-- One cobra command per file in `apps/devkit/internal/cli/`. The reference is generated with `devkit docs gen`, never written by hand.
+- One cobra command per file in `apps/envkit/internal/cli/`. The reference is generated with `envkit docs gen`, never written by hand.
 - Each command does three things: parse flags, call one use case, render the result.
 - Output is a human-readable table by default. Every read command also supports `--json`, and that JSON schema is the one the MCP server returns.
 - Exit codes: `0` means OK, `1` means the operation failed (including partial batch failure), `2` means a usage error.
@@ -44,16 +44,16 @@ group create|add|rm|list|up|down <name> | mcp serve [--http [--addr a]] | mcp to
 
 ## Config
 
-- The file is `$DEVKIT_HOME/config.json` with `"schema": <int>`. Writes are atomic (temp file + rename). Unknown fields are preserved so that downgrades don't lose data.
+- The file is `$ENVKIT_HOME/config.json` with `"schema": <int>`. Writes are atomic (temp file + rename). Unknown fields are preserved so that downgrades don't lose data.
 - Module settings live under `modules.<name>` (`version`, `ports`, `autostart`, plus module keys). `sites`, `groups` and `mcp` are top-level keys.
 - Default values, ports included, live in each module's `defaults.go`, and only there. The reason default ports avoid FlyEnv is in [ADR 0004](decisions/0004-default-ports.md).
-- Generated config files start with a managed header in the file format’s comment syntax. devkit regenerates only files that still carry that header.
+- Generated config files start with a managed header in the file format’s comment syntax. envkit regenerates only files that still carry that header.
 
 ## Testing
 
 - Unit tests sit next to the code. `core` and `modules` are tested with fakes of the `boundary` interfaces, with no real processes or filesystem.
 - Golden files: rendered configs are compared against `testdata/*.golden`, which are updated with `go test ./... -update`.
-- Integration tests are tagged `//go:build integration` and live in `infra` and `apps/devkit`. They use real binaries, a `t.TempDir()` as `DEVKIT_HOME` and free random ports. They skip when the binary is missing and print the reason.
+- Integration tests are tagged `//go:build integration` and live in `infra` and `apps/envkit`. They use real binaries, a `t.TempDir()` as `ENVKIT_HOME` and free random ports. They skip when the binary is missing and print the reason.
 - [scripts/smoke.sh](../scripts/smoke.sh) verifies the CLI with a scratch home. Run the P1 stack smoke with `--p1`. It verifies nginx and PHP over HTTP and HTTPS and tears down the services. Run the additional web-server smoke with `--p2`. Run the runtime and RoadRunner smoke with `--p3`, the networking smoke with `--p4`, the mail, FTP and storage smoke with `--p5`, the podman and MCP smoke with `--p6`, and the FlyEnv data import smoke with `--data`. Each uses available binaries and reports skips individually.
 
 ## Docs

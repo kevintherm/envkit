@@ -1,4 +1,4 @@
-// Package dns describes devkit's native resolver: site hostnames answer with
+// Package dns describes envkit's native resolver: site hostnames answer with
 // loopback, everything else is forwarded upstream.
 package dns
 
@@ -7,12 +7,12 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func Service() *boundary.Service {
-	return &boundary.Service{Binary: "devkit", DefaultPort: defaultPort, Hosts: true, Stop: domain.Terminate, Plan: plan}
+	return &boundary.Service{Binary: "envkit", DefaultPort: defaultPort, Hosts: true, Stop: domain.Terminate, Plan: plan}
 }
 
 func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
@@ -29,7 +29,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 		return domain.ServicePlan{}, err
 	}
 	return domain.ServicePlan{
-		Process:    domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["devkit"], Marker: config, Args: []string{WorkerCommand, config}},
+		Process:    domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["envkit"], Marker: config, Args: []string{WorkerCommand, config}},
 		Port:       domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: in.Port},
 		ExtraPorts: []domain.PortSpec{{Network: "udp4", Host: "127.0.0.1", Port: in.Port}},
 		Stop:       domain.Terminate,

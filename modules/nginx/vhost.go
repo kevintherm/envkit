@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func vhosts(sites []domain.SiteBinding, port, tlsPort uint16) (string, bool, error) {

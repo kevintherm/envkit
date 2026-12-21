@@ -1,4 +1,4 @@
-module github.com/kevintherm/devkit/infra
+module github.com/kevintherm/envkit/infra
 
 go 1.27.3
 

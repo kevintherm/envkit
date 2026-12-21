@@ -19,8 +19,8 @@ Sources (2026-12-21): `legacy:src/main/core/MCPServer.ts`, `MCPTools.ts`, `MCPCo
 
 - `MCPConfigManager.ts`: HTTP defaults to `127.0.0.1:7682`, with a bearer token generated on first start and stored in FlyEnv's settings.
 
-## For devkit
+## For envkit
 
-- `apps/devkit/internal/mcp` maps each tool to the same `core/usecase` that the CLI calls, and returns the same JSON as `--json`. The tool list is in [tools_read.go](../../apps/devkit/internal/mcp/tools_read.go) and [tools_write.go](../../apps/devkit/internal/mcp/tools_write.go).
+- `apps/envkit/internal/mcp` maps each tool to the same `core/usecase` that the CLI calls, and returns the same JSON as `--json`. The tool list is in [tools_read.go](../../apps/envkit/internal/mcp/tools_read.go) and [tools_write.go](../../apps/envkit/internal/mcp/tools_write.go).
 - Both transports come from the Go binary, so no bridge script is needed. Security choices are in [ADR 0010](../decisions/0010-mcp-server.md).
 - Expose only the in-scope modules ([scope.md](../scope.md)).

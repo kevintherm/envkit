@@ -3,16 +3,16 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 go list -f '{{ $path := .ImportPath }}{{range .Imports}}{{printf "%s %s\n" $path .}}{{end}}' \
-  ./core/... ./infra/... ./modules/... ./apps/devkit/... |
+  ./core/... ./infra/... ./modules/... ./apps/envkit/... |
   awk '
     function layer(path) {
-      sub(/^github\.com\/kevintherm\/devkit\//, "", path)
+      sub(/^github\.com\/kevintherm\/envkit\//, "", path)
       split(path, parts, "/")
       return parts[1]
     }
     {
       from = layer($1)
-      local_import = $2 ~ /^github\.com\/kevintherm\/devkit\//
+      local_import = $2 ~ /^github\.com\/kevintherm\/envkit\//
       to = layer($2)
       external = !local_import && $2 ~ /^[^\/]*\./
       if ((from == "core" && (external || (local_import && to != "core") || $2 ~ /^(os|net)(\/|$)/)) ||

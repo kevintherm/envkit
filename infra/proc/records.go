@@ -9,8 +9,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 type Runner struct {
@@ -24,7 +24,7 @@ type record struct {
 	PID     int
 	Started string
 	Marker  string
-	// Elevated marks a root process: devkit signals it through sudo.
+	// Elevated marks a root process: envkit signals it through sudo.
 	Elevated bool `json:",omitempty"`
 }
 

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func (s Services) bindSites(ctx context.Context, server string, doc map[string]json.RawMessage) ([]domain.SiteBinding, error) {

@@ -13,22 +13,26 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
-// Store uses the macOS login Keychain, or a 0600 file under DEVKIT_HOME on
-// other systems and when DEVKIT_SECRET_STORE=file (tests and smoke runs).
+// Store uses the macOS login Keychain, or a 0600 file under ENVKIT_HOME on
+// other systems and when ENVKIT_SECRET_STORE=file (tests and smoke runs).
 type Store struct{ Paths paths.Layout }
 
 var keyName = regexp.MustCompile(`^[a-z0-9-]{1,64}$`)
 
 func (s Store) keychain() bool {
-	return runtime.GOOS == "darwin" && os.Getenv("DEVKIT_SECRET_STORE") != "file"
+	backend := os.Getenv("ENVKIT_SECRET_STORE")
+	if backend == "" {
+		backend = os.Getenv("DEVKIT_SECRET_STORE")
+	}
+	return runtime.GOOS == "darwin" && backend != "file"
 }
 
-// service scopes Keychain items per DEVKIT_HOME, so scratch homes never
-// read or overwrite the real one.
+// service scopes Keychain items per ENVKIT_HOME, so scratch homes never
+// read or overwrite the real one. Keep the original namespace for existing items.
 func (s Store) service() string { return "devkit " + s.Paths.Root }
 
 func (s Store) Get(ctx context.Context, key string) (string, error) {

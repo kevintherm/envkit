@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/sudo"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/sudo"
 )
 
 func Sync(ctx context.Context, names []string) error {
@@ -23,7 +23,7 @@ func Sync(ctx context.Context, names []string) error {
 	if err != nil {
 		return err
 	}
-	return sudo.Run(ctx, "Updating the devkit block in /etc/hosts requires administrator access.",
+	return sudo.Run(ctx, "Updating the envkit block in /etc/hosts requires administrator access.",
 		bytes.NewReader(body), self, "hosts", "apply-managed")
 }
 
@@ -62,7 +62,7 @@ func updateFile(ctx context.Context, path string, names []string) error {
 	if !info.Mode().IsRegular() {
 		return fmt.Errorf("system hosts path is not a regular file")
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".devkit-hosts-*")
+	file, err := os.CreateTemp(filepath.Dir(path), ".envkit-hosts-*")
 	if err != nil {
 		return err
 	}

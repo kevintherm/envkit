@@ -22,7 +22,7 @@ func rel(name string) string {
 	return clean
 }
 
-func (f rootFS) Name() string { return "devkit-root" }
+func (f rootFS) Name() string { return "envkit-root" }
 
 func (f rootFS) Create(name string) (afero.File, error) {
 	return f.OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)

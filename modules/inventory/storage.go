@@ -1,12 +1,12 @@
 package inventory
 
 import (
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/modules/ftpsrv"
-	"github.com/kevintherm/devkit/modules/mailpit"
-	"github.com/kevintherm/devkit/modules/minio"
-	"github.com/kevintherm/devkit/modules/pureftpd"
-	"github.com/kevintherm/devkit/modules/rustfs"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/modules/ftpsrv"
+	"github.com/kevintherm/envkit/modules/mailpit"
+	"github.com/kevintherm/envkit/modules/minio"
+	"github.com/kevintherm/envkit/modules/pureftpd"
+	"github.com/kevintherm/envkit/modules/rustfs"
 )
 
 // storage lists the P5 mail, FTP and object storage modules. FlyEnv installs

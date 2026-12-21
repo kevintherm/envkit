@@ -8,18 +8,18 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
+	"github.com/kevintherm/envkit/core/boundary"
 )
 
 func TestInstallUsesSharedFormulaWithoutLinkingOrUpgrading(t *testing.T) {
 	dir := t.TempDir()
 	cellar := filepath.Join(dir, "Cellar")
-	t.Setenv("DEVKIT_TEST_CELLAR", cellar)
+	t.Setenv("ENVKIT_TEST_CELLAR", cellar)
 	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	script := `#!/bin/sh
 set -eu
 case "$*" in
-  --cellar) printf '%s\n' "$DEVKIT_TEST_CELLAR" ;;
+  --cellar) printf '%s\n' "$ENVKIT_TEST_CELLAR" ;;
   'install --formula --skip-link redis')
     test "$HOMEBREW_NO_AUTO_UPDATE" = 1
     test "$HOMEBREW_NO_ASK" = 1
@@ -27,7 +27,7 @@ case "$*" in
     test "$HOMEBREW_NO_INSTALL_UPGRADE" = 1
     test "$HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK" = 1
     test "$HOMEBREW_NO_SUDO" = 1
-    bin="$DEVKIT_TEST_CELLAR/redis/8.12.2/bin"
+    bin="$ENVKIT_TEST_CELLAR/redis/8.12.2/bin"
     mkdir -p "$bin"
     printf '#!/bin/sh\n' > "$bin/redis-server"
     chmod +x "$bin/redis-server" ;;

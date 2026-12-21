@@ -11,8 +11,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // Tunnel owns Cloudflare Tunnel settings and provisions the remote side
@@ -112,7 +112,7 @@ func (t Tunnel) Zones(ctx context.Context) ([]domain.Zone, error) {
 func (t Tunnel) token(ctx context.Context) (string, error) {
 	token, err := t.Secrets.Get(ctx, domain.TunnelSecretKey)
 	if err != nil {
-		return "", fmt.Errorf("read the Cloudflare API token (set it with `devkit tunnel token set`): %w", err)
+		return "", fmt.Errorf("read the Cloudflare API token (set it with `envkit tunnel token set`): %w", err)
 	}
 	return token, nil
 }
@@ -124,4 +124,4 @@ func tunnelName(token string) string {
 	return "devkit-tunnel-" + hex.EncodeToString(sum[:])[:12]
 }
 
-var errNoRoutes = errors.New("add a route first with `devkit tunnel route add`")
+var errNoRoutes = errors.New("add a route first with `envkit tunnel route add`")

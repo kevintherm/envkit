@@ -6,15 +6,15 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestInstalledDeduplicatesFlyEnvSelectionAndCellar(t *testing.T) {
 	root := t.TempDir()
 	cellar := filepath.Join(root, "Cellar")
 	fly := filepath.Join(root, "FlyEnv")
-	layout := paths.Layout{Root: filepath.Join(root, "devkit")}
+	layout := paths.Layout{Root: filepath.Join(root, "envkit")}
 	keg := filepath.Join(cellar, "php@8.3", "8.3.36_1")
 	for _, dir := range []string{keg, filepath.Join(fly, "env"), filepath.Join(layout.Apps(), "php-8.4.0")} {
 		if err := os.MkdirAll(filepath.Join(dir, "bin"), 0700); err != nil {
@@ -32,7 +32,7 @@ func TestInstalledDeduplicatesFlyEnvSelectionAndCellar(t *testing.T) {
 	scanner := Scanner{Paths: layout, FlyEnv: fly, Cellars: []string{cellar}}
 	module := boundary.Module{Name: "php", Formula: "php", Bins: map[string][]string{"php": {"bin/php"}}}
 	got, err := scanner.Installed(context.Background(), module)
-	if err != nil || len(got) != 2 || got[0].Source != "devkit" || got[1].Source != "homebrew" || got[1].Version != "8.3.36_1" {
+	if err != nil || len(got) != 2 || got[0].Source != "envkit" || got[1].Source != "homebrew" || got[1].Version != "8.3.36_1" {
 		t.Fatalf("installs = %+v, %v", got, err)
 	}
 }
@@ -40,7 +40,7 @@ func TestInstalledDeduplicatesFlyEnvSelectionAndCellar(t *testing.T) {
 func TestFlyEnvWebServerLayouts(t *testing.T) {
 	root := t.TempDir()
 	fly := filepath.Join(root, "FlyEnv")
-	scanner := Scanner{Paths: paths.Layout{Root: filepath.Join(root, "devkit")}, FlyEnv: fly}
+	scanner := Scanner{Paths: paths.Layout{Root: filepath.Join(root, "envkit")}, FlyEnv: fly}
 	for _, fixture := range []struct {
 		module boundary.Module
 		path   string

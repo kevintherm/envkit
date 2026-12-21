@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 // load reads the managed worker config. Like http-serve, it accepts only a
-// file under DEVKIT_HOME that still carries the managed header.
+// file under ENVKIT_HOME that still carries the managed header.
 func load(ctx context.Context, layout paths.Layout, config string) (domain.DNSConfig, error) {
 	var cfg domain.DNSConfig
 	state, err := layout.Open(ctx, false)
@@ -24,7 +24,7 @@ func load(ctx context.Context, layout paths.Layout, config string) (domain.DNSCo
 	defer state.Close()
 	name, err := filepath.Rel(layout.Root, config)
 	if err != nil || !filepath.IsLocal(name) {
-		return cfg, fmt.Errorf("dns config must be under DEVKIT_HOME")
+		return cfg, fmt.Errorf("dns config must be under ENVKIT_HOME")
 	}
 	data, err := state.ReadFile(name)
 	if err != nil {

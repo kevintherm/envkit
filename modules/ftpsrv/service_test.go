@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestPlanWritesWorkerConfig(t *testing.T) {
 	account := domain.FTPAccount{User: "alice", Dir: "/srv/alice", UID: 501, GID: 20,
 		Hash: "$argon2id$v=19$m=65536,t=2,p=1$c2FsdHNhbHQ$aGFzaGhhc2hoYXNoaGFzaA"}
 	in := domain.ServiceInput{ID: "ftp-srv", Port: 2122, Paths: domain.ServicePaths{Server: "/state/server/ftp-srv"},
-		Install: domain.Install{Bins: map[string]string{"devkit": "/bin/devkit"}}, FTPAccounts: []domain.FTPAccount{account}}
+		Install: domain.Install{Bins: map[string]string{"envkit": "/bin/envkit"}}, FTPAccounts: []domain.FTPAccount{account}}
 	plan, err := Service().Plan(in)
 	if err != nil {
 		t.Fatal(err)

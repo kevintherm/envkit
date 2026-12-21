@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func Run(ctx context.Context, layout paths.Layout, config string) error {
@@ -26,7 +26,7 @@ func Run(ctx context.Context, layout paths.Layout, config string) error {
 	defer state.Close()
 	name, err := filepath.Rel(layout.Root, config)
 	if err != nil || !filepath.IsLocal(name) {
-		return fmt.Errorf("static server config must be under DEVKIT_HOME")
+		return fmt.Errorf("static server config must be under ENVKIT_HOME")
 	}
 	data, err := state.ReadFile(name)
 	if err != nil {

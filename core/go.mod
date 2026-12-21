@@ -1,3 +1,3 @@
-module github.com/kevintherm/devkit/core
+module github.com/kevintherm/envkit/core
 
 go 1.27.3

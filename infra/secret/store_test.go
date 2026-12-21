@@ -6,11 +6,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestFileStore(t *testing.T) {
-	t.Setenv("DEVKIT_SECRET_STORE", "file")
+	t.Setenv("ENVKIT_SECRET_STORE", "file")
 	layout := paths.Layout{Root: t.TempDir()}
 	store := Store{Paths: layout}
 	ctx := context.Background()

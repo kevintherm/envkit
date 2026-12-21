@@ -5,11 +5,11 @@ package rustfs
 import (
 	"fmt"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
-// RustFS defaults to 9000/9001 like MinIO. devkit moves it to 9100/9101 so
+// RustFS defaults to 9000/9001 like MinIO. envkit moves it to 9100/9101 so
 // both object stores can run at once. Credentials stay rustfsadmin/rustfsadmin.
 const (
 	apiPort     = 9100

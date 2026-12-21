@@ -23,7 +23,7 @@ type FTPAccount struct {
 	GID  int    `json:"gid"`
 }
 
-// ValidateFTPTarget checks a user name and directory before devkit looks at
+// ValidateFTPTarget checks a user name and directory before envkit looks at
 // the directory or hashes a password.
 func ValidateFTPTarget(user, dir string) error {
 	if !ftpUser.MatchString(user) {

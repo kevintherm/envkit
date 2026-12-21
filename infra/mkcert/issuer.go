@@ -14,15 +14,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 type Issuer struct{ Paths paths.Layout }
 
 // Root returns mkcert's CAROOT. mkcert creates its root CA there on first
-// use; that directory belongs to mkcert, not to devkit.
+// use; that directory belongs to mkcert, not to envkit.
 func (i Issuer) Root(ctx context.Context, bin string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()

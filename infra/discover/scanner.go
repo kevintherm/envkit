@@ -10,9 +10,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 type Scanner struct {
@@ -57,7 +57,7 @@ func (s Scanner) Installed(ctx context.Context, m boundary.Module) ([]domain.Ins
 	}
 
 	for _, root := range []struct{ dir, source string }{
-		{s.Paths.Apps(), "devkit"}, {paths.FlyEnvApps(s.FlyEnv), "flyenv"},
+		{s.Paths.Apps(), "envkit"}, {paths.FlyEnvApps(s.FlyEnv), "flyenv"},
 	} {
 		if err := scanApps(ctx, root.dir, root.source, m, add); err != nil {
 			return found, err

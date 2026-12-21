@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/kevintherm/devkit/core/boundary"
+	"github.com/kevintherm/envkit/core/boundary"
 )
 
 func decodeField[T any](raw json.RawMessage) (map[string]T, error) {

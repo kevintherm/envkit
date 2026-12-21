@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
+	"github.com/kevintherm/envkit/core/boundary"
 )
 
 func TestVersions(t *testing.T) {

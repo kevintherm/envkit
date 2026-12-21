@@ -11,9 +11,9 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/paths"
-	"github.com/kevintherm/devkit/infra/state"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/state"
 )
 
 type Files struct{ Layout paths.Layout }
@@ -125,7 +125,7 @@ func (f Files) writeManaged(ctx context.Context, root *os.Root, file domain.Mana
 func (f Files) relative(abs string) (string, error) {
 	name, err := filepath.Rel(f.Layout.Root, abs)
 	if err != nil || !filepath.IsLocal(name) {
-		return "", fmt.Errorf("service path outside devkit state: %q", abs)
+		return "", fmt.Errorf("service path outside envkit state: %q", abs)
 	}
 	return name, nil
 }

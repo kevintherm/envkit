@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestImportRecognizesFlyEnvPHPFrontController(t *testing.T) {

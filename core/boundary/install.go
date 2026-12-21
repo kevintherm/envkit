@@ -4,7 +4,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type ArchiveInstaller interface {

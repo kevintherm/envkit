@@ -1,10 +1,10 @@
 package inventory
 
 import (
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/modules/cloudflaretunnel"
-	"github.com/kevintherm/devkit/modules/dns"
-	"github.com/kevintherm/devkit/modules/numa"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/modules/cloudflaretunnel"
+	"github.com/kevintherm/envkit/modules/dns"
+	"github.com/kevintherm/envkit/modules/numa"
 )
 
 // network lists the P4 modules. FlyEnv installs these tools as

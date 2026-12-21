@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 const tunnelSuffix = ".cfargotunnel.com"
@@ -20,7 +20,7 @@ func (t Tunnel) Provision(ctx context.Context, _ domain.ServiceInput) (map[strin
 		return nil, err
 	}
 	if settings.AccountID == "" {
-		return nil, fmt.Errorf("set the account with `devkit tunnel account <id>`")
+		return nil, fmt.Errorf("set the account with `envkit tunnel account <id>`")
 	}
 	if len(settings.Routes) == 0 {
 		return nil, errNoRoutes

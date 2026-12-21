@@ -8,7 +8,7 @@ Sources (2026-12-21): `legacy:src/render/components/StartupGroup/` (`Module.ts`,
 - While a run is executing, the group can't be hidden or edited. FlyEnv surfaces a "busy" warning instead.
 - Groups can be started from the tray and from the sidebar.
 
-## For devkit
+## For envkit
 
 - A group item is `<module>@<version-or-major.minor>`. It's stored by version, not by binary path, so that upgrading a keg doesn't break the group.
 - `group up` starts the items in order and `group down` stops them in reverse order. Each item reports its own `Outcome`, following the failure semantics in [conventions.md](../conventions.md#failure-semantics).

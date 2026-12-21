@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 const begin = "# DEVKIT-BEGIN"
@@ -37,12 +37,12 @@ func replace(old string, names []string) (string, error) {
 		switch strings.TrimSpace(line) {
 		case begin:
 			if start != -1 {
-				return "", fmt.Errorf("duplicate devkit hosts marker")
+				return "", fmt.Errorf("duplicate envkit hosts marker")
 			}
 			start = offset
 		case end:
 			if start == -1 || finish != -1 {
-				return "", fmt.Errorf("unmatched devkit hosts marker")
+				return "", fmt.Errorf("unmatched envkit hosts marker")
 			}
 			finish = offset + len(line)
 		}
@@ -50,7 +50,7 @@ func replace(old string, names []string) (string, error) {
 	}
 	if start >= 0 {
 		if finish < 0 {
-			return "", fmt.Errorf("unterminated devkit hosts block")
+			return "", fmt.Errorf("unterminated envkit hosts block")
 		}
 		return old[:start] + block.String() + old[finish:], nil
 	}

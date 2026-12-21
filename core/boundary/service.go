@@ -3,7 +3,7 @@ package boundary
 import (
 	"context"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type Service struct {
@@ -56,7 +56,7 @@ type Provisioner interface {
 }
 
 // ExternalIssuer issues a site certificate with an external tool binary and
-// returns the path of a combined certificate and key PEM under devkit state.
+// returns the path of a combined certificate and key PEM under envkit state.
 type ExternalIssuer interface {
 	Issue(ctx context.Context, bin string, site domain.Site) (string, error)
 	Root(ctx context.Context, bin string) (string, error)

@@ -1,5 +1,5 @@
 // Package numa renders a loopback-only Numa configuration with zone records
-// for every devkit site.
+// for every envkit site.
 package numa
 
 import (
@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func Service() *boundary.Service {
@@ -38,7 +38,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 		fmt.Fprintf(&b, "[[zones]]\ndomain = %s\nrecord_type = \"A\"\nvalue = %s\nttl = 60\n\n", quote(host), quote(siteAddress))
 	}
 	return domain.ServicePlan{
-		// HOME keeps Numa's services.json under devkit state instead of ~/.config.
+		// HOME keeps Numa's services.json under envkit state instead of ~/.config.
 		Process: domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["numa"], Marker: config, Args: []string{"-c", config},
 			Env: map[string]string{"HOME": in.Paths.Server}},
 		Port: domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: api},

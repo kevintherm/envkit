@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 type Services struct {
@@ -24,7 +24,7 @@ type Services struct {
 	Mkcert boundary.ExternalIssuer
 	// Provisioners run before Plan for the named modules.
 	Provisioners map[string]boundary.Provisioner
-	// FlyEnv and Importer copy FlyEnv's database data into devkit state.
+	// FlyEnv and Importer copy FlyEnv's database data into envkit state.
 	FlyEnv   boundary.FlyEnvData
 	Importer boundary.DataImporter
 }

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/boundary"
+	"github.com/kevintherm/envkit/core/boundary"
 )
 
 func TestNodeIndexFiltersPlatform(t *testing.T) {

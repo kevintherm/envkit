@@ -35,7 +35,7 @@ These are the modules the user selected on 2026-12-21. The phase order is the bu
 | P5 | minio | Service | |
 | P5 | rustfs | Service | |
 | P6 | podman | Tool | machines, containers and images (no compose) |
-| P6 | MCP server | delivery adapter | `apps/devkit/internal/mcp`, over the same use cases |
+| P6 | MCP server | delivery adapter | `apps/envkit/internal/mcp`, over the same use cases |
 
 ## Out of scope
 

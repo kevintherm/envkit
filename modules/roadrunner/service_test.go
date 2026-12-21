@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestPlanOwnsRoadRunnerListener(t *testing.T) {
 	input := domain.ServiceInput{ID: "roadrunner", Root: "/project", Port: 18091,
-		Paths:   domain.ServicePaths{Server: "/devkit/server/roadrunner"},
+		Paths:   domain.ServicePaths{Server: "/envkit/server/roadrunner"},
 		Install: domain.Install{Bins: map[string]string{"rr": "/bin/rr"}},
 		Project: []byte("version: '3'\nserver:\n  command: php worker.php\n  relay: pipes\nhttp:\n  address: 0.0.0.0:8080\n")}
 	plan, err := plan(input)

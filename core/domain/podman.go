@@ -48,7 +48,7 @@ type PodmanImage struct {
 	Created string   `json:"created"`
 }
 
-// PodmanMachineInit holds the `podman machine init` options devkit offers.
+// PodmanMachineInit holds the `podman machine init` options envkit offers.
 type PodmanMachineInit struct {
 	Name      string
 	CPUs      uint

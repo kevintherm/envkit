@@ -59,12 +59,12 @@ func validateStateRoot(root string) error {
 			return err
 		}
 		if contains(target, root) || contains(root, target) {
-			return fmt.Errorf("devkit state %q overlaps FlyEnv path %q", root, target)
+			return fmt.Errorf("envkit state %q overlaps FlyEnv path %q", root, target)
 		}
 	}
 	for part := root; part != filepath.Dir(part); part = filepath.Dir(part) {
 		if strings.EqualFold(filepath.Base(part), "FlyEnv.app") {
-			return fmt.Errorf("devkit state cannot be inside FlyEnv.app")
+			return fmt.Errorf("envkit state cannot be inside FlyEnv.app")
 		}
 	}
 	return nil

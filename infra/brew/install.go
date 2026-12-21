@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
-	"github.com/kevintherm/devkit/infra/command"
-	"github.com/kevintherm/devkit/infra/discover"
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
+	"github.com/kevintherm/envkit/infra/command"
+	"github.com/kevintherm/envkit/infra/discover"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 type Installer struct{}
@@ -71,7 +71,7 @@ func (Installer) Install(ctx context.Context, progress io.Writer, m boundary.Mod
 		return domain.Install{}, err
 	}
 	if found.Root == "" {
-		return domain.Install{}, fmt.Errorf("Homebrew installed %s but devkit could not find the expected executables", m.Formula)
+		return domain.Install{}, fmt.Errorf("Homebrew installed %s but envkit could not find the expected executables", m.Formula)
 	}
 	return found, nil
 }

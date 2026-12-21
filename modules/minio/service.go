@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/kevintherm/devkit/core/boundary"
-	"github.com/kevintherm/devkit/core/domain"
+	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 // MinIO's own defaults. Root credentials stay at minioadmin/minioadmin, as in
@@ -34,7 +34,7 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 			"--console-address", fmt.Sprintf("127.0.0.1:%d", console),
 			"--certs-dir", filepath.Join(in.Paths.Server, "certs"),
 		},
-			// MinIO keeps state in ~/.minio; HOME keeps it under devkit state.
+			// MinIO keeps state in ~/.minio; HOME keeps it under envkit state.
 			Env: map[string]string{"HOME": in.Paths.Server}},
 		Port:       domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: in.Port},
 		ExtraPorts: []domain.PortSpec{{Network: "tcp4", Host: "127.0.0.1", Port: console}},

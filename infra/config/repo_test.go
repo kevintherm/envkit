@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/kevintherm/devkit/infra/paths"
+	"github.com/kevintherm/envkit/infra/paths"
 )
 
 func TestUpdatePreservesUnknownFieldsAndAbortsOnError(t *testing.T) {
