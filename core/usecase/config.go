@@ -32,6 +32,16 @@ func (s Services) ConfigValue(ctx context.Context, key string) (json.RawMessage,
 	if field == "version" {
 		return json.Marshal(settings.Version)
 	}
+	if field == "hosts-address" {
+		if module.Service == nil || module.Service.TLSPort == 0 {
+			return nil, fmt.Errorf("%s does not support virtual hosts", name)
+		}
+		address, err := settings.hostsAddress()
+		if err != nil {
+			return nil, err
+		}
+		return json.Marshal(address)
+	}
 	if field == "root" {
 		if module.Service == nil || !module.Service.RootConfig {
 			return nil, fmt.Errorf("%s has no root setting", name)
@@ -80,6 +90,13 @@ func (s Services) SetConfig(ctx context.Context, key, value string) error {
 			return fmt.Errorf("%s requires an absolute document root for a compatible service", key)
 		}
 		value = filepath.Clean(value)
+	} else if field == "hosts-address" {
+		if module.Service == nil || module.Service.TLSPort == 0 {
+			return fmt.Errorf("%s does not support virtual hosts", name)
+		}
+		if !domain.LoopbackIPv4(value) {
+			return fmt.Errorf("%s requires an IPv4 loopback address", key)
+		}
 	} else {
 		if _, ok := defaultPort(module, field); !ok {
 			return fmt.Errorf("%s has no %s setting", name, field)
@@ -98,6 +115,8 @@ func (s Services) SetConfig(ctx context.Context, key, value string) error {
 			entry["version"], err = json.Marshal(version)
 		} else if field == "root" {
 			entry["root"], err = json.Marshal(value)
+		} else if field == "hosts-address" {
+			entry["hostsAddress"], err = json.Marshal(value)
 		} else {
 			ports, err := decodeField[json.RawMessage](entry["ports"])
 			if err != nil {
@@ -121,7 +140,7 @@ func (s Services) SetConfig(ctx context.Context, key, value string) error {
 
 func configKey(key string) (string, string, error) {
 	name, field, _ := strings.Cut(key, ".")
-	if field == "version" || field == "root" || (strings.HasPrefix(field, "ports.") && len(field) > len("ports.")) {
+	if field == "version" || field == "root" || field == "hosts-address" || (strings.HasPrefix(field, "ports.") && len(field) > len("ports.")) {
 		return name, field, nil
 	}
 	return "", "", fmt.Errorf("unsupported service setting %q", key)

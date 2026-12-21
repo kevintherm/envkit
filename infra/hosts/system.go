@@ -10,16 +10,17 @@ import (
 	"path/filepath"
 	"syscall"
 
+	"github.com/kevintherm/envkit/core/domain"
 	"github.com/kevintherm/envkit/infra/paths"
 	"github.com/kevintherm/envkit/infra/sudo"
 )
 
-func Sync(ctx context.Context, names []string) error {
+func Sync(ctx context.Context, entries []domain.HostEntry) error {
 	self, err := os.Executable()
 	if err != nil {
 		return err
 	}
-	body, err := json.Marshal(names)
+	body, err := json.Marshal(entries)
 	if err != nil {
 		return err
 	}
@@ -31,18 +32,18 @@ func Apply(ctx context.Context, input io.Reader) error {
 	if os.Geteuid() != 0 {
 		return fmt.Errorf("hosts apply requires administrator access")
 	}
-	var names []string
-	if err := json.NewDecoder(io.LimitReader(input, 1<<20)).Decode(&names); err != nil {
+	var entries []domain.HostEntry
+	if err := json.NewDecoder(io.LimitReader(input, 1<<20)).Decode(&entries); err != nil {
 		return err
 	}
 	path, err := paths.ResolveSystemHosts()
 	if err != nil {
 		return err
 	}
-	return updateFile(ctx, path, names)
+	return updateFile(ctx, path, entries)
 }
 
-func updateFile(ctx context.Context, path string, names []string) error {
+func updateFile(ctx context.Context, path string, entries []domain.HostEntry) error {
 	path, err := filepath.EvalSymlinks(path)
 	if err != nil {
 		return err
@@ -51,7 +52,7 @@ func updateFile(ctx context.Context, path string, names []string) error {
 	if err != nil {
 		return err
 	}
-	updated, err := replace(string(old), names)
+	updated, err := replace(string(old), entries)
 	if err != nil || updated == string(old) {
 		return err
 	}

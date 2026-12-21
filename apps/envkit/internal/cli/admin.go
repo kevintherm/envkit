@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/kevintherm/envkit/core/boundary"
+	"github.com/kevintherm/envkit/core/domain"
 	"github.com/kevintherm/envkit/core/usecase"
 	"github.com/spf13/cobra"
 )
@@ -14,7 +15,7 @@ import (
 type Admin struct {
 	CA          boundary.CertificateAuthority
 	Trust       func(context.Context) error
-	SyncHosts   func(context.Context, []string) error
+	SyncHosts   func(context.Context, []domain.HostEntry) error
 	ServeStatic func(context.Context, string) error
 	ApplyHosts  func(context.Context, io.Reader) error
 	ServeDNS    func(context.Context, string) error
@@ -49,16 +50,11 @@ func hostsCommand(sites usecase.Sites, admin Admin) *cobra.Command {
 	root := &cobra.Command{Use: "hosts", Short: "Update the envkit block in the system hosts file"}
 	root.AddCommand(
 		&cobra.Command{Use: "sync", Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
-			rows, err := sites.List(cmd.Context())
+			entries, err := sites.HostEntries(cmd.Context())
 			if err != nil {
 				return err
 			}
-			var names []string
-			for _, row := range rows {
-				names = append(names, row.Domain)
-				names = append(names, row.Aliases...)
-			}
-			return admin.SyncHosts(cmd.Context(), names)
+			return admin.SyncHosts(cmd.Context(), entries)
 		}},
 		&cobra.Command{Use: "apply-managed", Hidden: true, Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
 			return admin.ApplyHosts(cmd.Context(), os.Stdin)

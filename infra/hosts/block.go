@@ -2,6 +2,7 @@ package hosts
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -11,24 +12,26 @@ import (
 const begin = "# DEVKIT-BEGIN"
 const end = "# DEVKIT-END"
 
-func replace(old string, names []string) (string, error) {
-	names = slices.Clone(names)
-	slices.Sort(names)
-	names = slices.Compact(names)
-	for _, name := range names {
-		if !domain.Hostname(name) {
-			return "", fmt.Errorf("invalid hosts entry %q", name)
+func replace(old string, entries []domain.HostEntry) (string, error) {
+	addresses := make(map[string]string, len(entries))
+	for _, entry := range entries {
+		if !domain.Hostname(entry.Name) || !domain.LoopbackIPv4(entry.Address) {
+			return "", fmt.Errorf("invalid hosts entry %q at %q", entry.Name, entry.Address)
 		}
+		if address, exists := addresses[entry.Name]; exists && address != entry.Address {
+			return "", fmt.Errorf("conflicting envkit addresses for %s", entry.Name)
+		}
+		addresses[entry.Name] = entry.Address
 	}
 	newline := "\n"
 	if strings.Contains(old, "\r\n") {
 		newline = "\r\n"
 	}
 	var block strings.Builder
-	if len(names) > 0 {
+	if len(addresses) > 0 {
 		block.WriteString(begin + newline)
-		for _, name := range names {
-			block.WriteString("127.0.0.1 " + name + newline)
+		for _, name := range slices.Sorted(maps.Keys(addresses)) {
+			block.WriteString(addresses[name] + " " + name + newline)
 		}
 		block.WriteString(end + newline)
 	}

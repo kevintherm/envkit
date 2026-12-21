@@ -6,9 +6,10 @@ import (
 )
 
 type settings struct {
-	Version string
-	Root    string
-	Ports   map[string]uint16
+	Version      string
+	Root         string
+	HostsAddress string
+	Ports        map[string]uint16
 }
 
 func serviceSettings(raw json.RawMessage, name string) (settings, error) {

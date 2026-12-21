@@ -29,7 +29,7 @@ This is the only place where status is tracked. Statuses are `todo`, `doing`, `d
 | postgresql | done | 2026-12-21, initialized, queried through its own socket, and restarted |
 | redis | done | 2026-12-21, answered PING on an alternate port |
 | sites + FlyEnv import | done | 2026-12-21, served PHP through nginx and imported insight.test into scratch state |
-| hosts | done | 2026-12-21, atomic replacement verified against a fixture. Live system hosts edit skipped to preserve the machine configuration. |
+| hosts | done | 2026-12-21, atomic replacement and shared loopback addresses verified against fixtures. |
 | CA / SSL | done | 2026-12-21, verified nginx HTTPS against the generated CA. System keychain trust skipped to preserve the machine configuration. |
 | startup groups | done | 2026-12-21, scratch stack brought up in member order and stopped in reverse order |
 

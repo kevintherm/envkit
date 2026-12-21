@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/kevintherm/envkit/core/domain"
 )
 
 func TestUpdateFilePreservesHostEntriesAndMode(t *testing.T) {
@@ -14,7 +16,7 @@ func TestUpdateFilePreservesHostEntriesAndMode(t *testing.T) {
 	if err := os.WriteFile(path, []byte(base), 0640); err != nil {
 		t.Fatal(err)
 	}
-	if err := updateFile(context.Background(), path, []string{"dev.test"}); err != nil {
+	if err := updateFile(context.Background(), path, []domain.HostEntry{{Name: "dev.test", Address: domain.DefaultHostsAddress}}); err != nil {
 		t.Fatal(err)
 	}
 	actual, err := os.ReadFile(path)

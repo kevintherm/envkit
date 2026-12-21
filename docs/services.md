@@ -33,6 +33,24 @@ From a browser, run `envkit hosts sync` to map `demo.test` to loopback, then ope
 
 To create a TLS site, pass `--tls` when adding it. You can trust the envkit CA on macOS with `envkit ca trust`, or use the PEM path printed by `envkit ca init` for a specific client. For PHP projects, add the site with a PHP major.minor selector such as `--php 8.3` and start the matching PHP-FPM service.
 
+## Run multiple nginx sites without port numbers
+
+Set up a local forward from ports 80 and 443 on a dedicated loopback address to nginx's configured HTTP and HTTPS ports. Once the forward is running, set the address in envkit once. Use the address from your setup in place of `127.0.0.2` if it differs.
+
+```sh
+envkit config set nginx.hosts-address 127.0.0.2
+```
+
+For each site, register its document root, sync the hostnames, and restart nginx to load the virtual host. This example uses a Laravel project's `public` directory and expects PHP-FPM 8.3 to be running.
+
+```sh
+envkit site add another.test "$PWD/public" --php 8.3 --tls
+envkit hosts sync
+envkit restart nginx
+```
+
+Open `https://another.test/` after trusting the local CA. For a static site, omit `--php` and point to the directory containing `index.html`. nginx selects the site by hostname, so its sites and aliases can share the forwarding address. Sites on other web servers keep their own configured addresses.
+
 ## Group a stack
 
 Once nginx and Redis are installed, put them in a named group:
