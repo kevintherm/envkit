@@ -1,6 +1,6 @@
 # FlyEnv MCP server
 
-Sources (2026-12-21): `master:src/main/core/MCPServer.ts`, `MCPTools.ts`, `MCPConfigManager.ts`, `MCPBridgeManager.ts` and `mcpToolMetadata.ts`.
+Sources (2026-12-21): `legacy:src/main/core/MCPServer.ts`, `MCPTools.ts`, `MCPConfigManager.ts`, `MCPBridgeManager.ts` and `mcpToolMetadata.ts`.
 
 ## Transport and configuration
 

@@ -1,6 +1,6 @@
 # FlyEnv process management
 
-Source: `master:src/fork/module/Base/index.ts` (`_stopServer`, `waitPidFile`, `_stopTimeoutMs`), read on 2026-12-21.
+Source: `legacy:src/fork/module/Base/index.ts` (`_stopServer`, `waitPidFile`, `_stopTimeoutMs`), read on 2026-12-21.
 
 ## Start
 

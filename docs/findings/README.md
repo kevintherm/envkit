@@ -1,6 +1,6 @@
 # Findings index
 
-Findings are facts learned from FlyEnv's source (branch `master`), from this machine, or from external services. Each one is dated and cites its source. There is one topic per file.
+Findings are facts learned from FlyEnv's source (branch `legacy`), from this machine, or from external services. Each one is dated and cites its source. There is one topic per file.
 
 | File | Topic |
 |---|---|

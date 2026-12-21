@@ -1,6 +1,6 @@
 # Online version catalog and download sources
 
-Sources: `master:src/fork/module/Base/index.ts` (`_fetchOnlineVersion`) and a live `curl` on 2026-12-21.
+Sources: `legacy:src/fork/module/Base/index.ts` (`_fetchOnlineVersion`) and a live `curl` on 2026-12-21.
 
 ## one-env catalog API
 
@@ -40,7 +40,7 @@ On 2026-12-21, the nginx query from the Go CLI returned HTTP 201 with applicatio
 
 ## Installer verification on macOS arm64
 
-2026-12-21, catalog queries, release metadata, scratch installs and FlyEnv reference on `master`.
+2026-12-21, catalog queries, release metadata, scratch installs and FlyEnv reference on `legacy`.
 
 - The nginx release above and mkcert's v1.4.4 GitHub release had no asset digest in GitHub release metadata. Scratch tests used hashes from separate downloads to verify the explicit-checksum flow. Those hashes were not independently published by the maintainers.
 - FlyEnv's `Php/index.ts` gets the CLI URL by replacing the FPM marker in the URL and installs the binaries into distinct subdirectories. Its `Rust/index.ts` executes the distribution's install script after extraction. The Rust catalog also returned an x86-64 archive for this arm64 Mac. Use Homebrew for Rust here.

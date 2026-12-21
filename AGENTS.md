@@ -4,7 +4,7 @@ devkit is a Go rewrite of FlyEnv. It is a command-line tool with no GUI that man
 
 This file is the entry point. It holds the hard rules and the workflow. Everything else lives in `docs/`, and each fact is written in exactly one file there (see "Single source of truth" below). **Read this file, then the docs your task touches, before you change anything.**
 
-The original TypeScript implementation on branch `master` is reference only. Read it with `git show master:<path>` or `git grep <pattern> master -- <path>`.
+The original TypeScript implementation on branch `legacy` is reference only. Read it with `git show origin/legacy:<path>` or `git grep <pattern> origin/legacy -- <path>`.
 
 ## Doc map
 
@@ -40,7 +40,7 @@ The original TypeScript implementation on branch `master` is reference only. Rea
 ## Workflow for every task
 
 1. Pick the next open item in [docs/progress.md](docs/progress.md), in phase order, unless the user names one.
-2. Read the FlyEnv reference for it (`git show master:src/fork/module/<X>/index.ts`). Record anything non-obvious in `docs/findings/`.
+2. Read the FlyEnv reference for it (`git show origin/legacy:src/fork/module/<X>/index.ts`). Record anything non-obvious in `docs/findings/`.
 3. Write a failing test, implement it, then run the checks:
    ```
    go work sync
@@ -56,4 +56,4 @@ The original TypeScript implementation on branch `master` is reference only. Rea
    - FlyEnv's dirs were only read, never written;
    - every file is ≤ 200 lines.
 5. Update [docs/progress.md](docs/progress.md), plus findings and decisions if anything changed.
-6. Work on branch `go-rewrite`. Commit, push or open PRs only when the user asks.
+6. Use `main` as the base for development. Commit, push or open PRs only when the user asks.

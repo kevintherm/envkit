@@ -1,6 +1,6 @@
 # FlyEnv startup groups
 
-Sources (2026-12-21): `master:src/render/components/StartupGroup/` (`Module.ts`, `type.ts`, `class/StartupGroupManager.ts`) and `master:src/render/components/Aside/groupService.ts`.
+Sources (2026-12-21): `legacy:src/render/components/StartupGroup/` (`Module.ts`, `type.ts`, `class/StartupGroupManager.ts`) and `legacy:src/render/components/Aside/groupService.ts`.
 
 - A group is a named, ordered list of items. There are two item types:
   - `service-version`: a module plus the binary path of a specific installed version.

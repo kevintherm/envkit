@@ -59,10 +59,10 @@ group create|add|rm|list|up|down <name> | mcp serve [--http [--addr a]] | mcp to
 ## Docs
 
 - See "Single source of truth" in `AGENTS.md`. Each folder has a `README.md` index, and new files are added to it.
-- Findings carry a date and cite a source (a file path on `master`, a command, or a URL).
+- Findings carry a date and cite a source (a file path on `legacy`, a command, or a URL).
 - ADRs are numbered, never rewritten, and superseded by a newer ADR.
 
 ## Git
 
-- Work happens on branch `go-rewrite`. Commit, push or open PRs only when the user asks.
+- Use `main` as the base for development. Commit, push or open PRs only when the user asks.
 - Commit subjects use the imperative mood and one logical change per commit (`Add nginx service module`).

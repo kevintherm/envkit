@@ -19,4 +19,4 @@ Observed 2026-12-21 with `go version`, `ls /opt/homebrew/Cellar`, `ls ~/Library/
   - It has a root helper installed as the LaunchDaemon `com.flyenv.helper`.
   - Its static nginx build is at `~/Library/FlyEnv/app/nginx-1.28.0`.
 - No FlyEnv services were listening at the time.
-- The old Electron project had about 217k lines of TS/Vue. About 55k of those were in the fork service modules, plus a 13k-line Go helper. All of it is still on `master` for reference.
+- The old Electron project had about 217k lines of TS/Vue. About 55k of those were in the fork service modules, plus a 13k-line Go helper. All of it is still on `legacy` for reference.
