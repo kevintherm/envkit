@@ -111,7 +111,7 @@ func (s Services) RunGroup(ctx context.Context, action, name string) ([]domain.S
 			if action == "stop" {
 				slices.Reverse(targets)
 			}
-			return s.Run(ctx, action, targets, 0)
+			return s.runBatch(ctx, action, targets, 0, action == "start")
 		}
 	}
 	return nil, fmt.Errorf("unknown group %q", name)

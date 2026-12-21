@@ -47,9 +47,12 @@ func groupCommand(services usecase.Services) *cobra.Command {
 		}
 		root.AddCommand(cmd)
 	}
-	for _, op := range []struct{ name, action string }{{"up", "start"}, {"down", "stop"}} {
+	for _, op := range []struct{ name, action, summary string }{
+		{"up", "start", "Start group members in order and stop on the first failure"},
+		{"down", "stop", "Stop group members in reverse order"},
+	} {
 		var jsonOutput bool
-		cmd := &cobra.Command{Use: op.name + " <name>", Args: arguments(1, 1), RunE: func(cmd *cobra.Command, args []string) error {
+		cmd := &cobra.Command{Use: op.name + " <name>", Short: op.summary, Args: arguments(1, 1), RunE: func(cmd *cobra.Command, args []string) error {
 			results, err := services.RunGroup(cmd.Context(), op.action, args[0])
 			return serviceResults(cmd, results, err, jsonOutput)
 		}}

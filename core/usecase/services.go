@@ -30,14 +30,29 @@ type Services struct {
 }
 
 func (s Services) Run(ctx context.Context, action string, targets []string, port uint16) ([]domain.ServiceResult, error) {
+	return s.runBatch(ctx, action, targets, port, false)
+}
+
+func (s Services) runBatch(ctx context.Context, action string, targets []string, port uint16, groupStart bool) ([]domain.ServiceResult, error) {
 	results := make([]domain.ServiceResult, 0, len(targets))
 	var combined error
+	var skipReason string
 	for _, target := range targets {
+		if skipReason != "" {
+			results = append(results, domain.ServiceResult{Target: target, Outcome: domain.Outcome{State: domain.Skipped, Reason: skipReason}})
+			continue
+		}
 		id, err := s.run(ctx, action, target, port)
 		outcome := domain.Outcome{State: domain.OK}
-		if err != nil {
-			outcome.State, outcome.Reason = domain.Failed, err.Error()
+		switch {
+		case groupStart && errors.Is(err, domain.ErrAlreadyRunning):
+			outcome = domain.Outcome{State: domain.Skipped, Reason: err.Error()}
+		case err != nil:
+			outcome = domain.Outcome{State: domain.Failed, Reason: err.Error()}
 			combined = errors.Join(combined, fmt.Errorf("%s %s: %w", action, target, err))
+			if groupStart {
+				skipReason = fmt.Sprintf("not started after %s failed", target)
+			}
 		}
 		results = append(results, domain.ServiceResult{Target: target, ID: id, Outcome: outcome})
 	}
@@ -123,7 +138,7 @@ func (s Services) start(ctx context.Context, service *boundary.Service, input do
 		return err
 	}
 	if status.State == "running" {
-		return fmt.Errorf("%s already running (PID %d)", id, status.PID)
+		return fmt.Errorf("%s %w (PID %d)", id, domain.ErrAlreadyRunning, status.PID)
 	}
 	plan, err := service.Plan(input)
 	if err != nil {

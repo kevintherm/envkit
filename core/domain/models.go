@@ -94,8 +94,9 @@ const (
 )
 
 var (
-	ErrPortInUse     = errors.New("port in use")
-	ErrNotOwned      = errors.New("process ownership could not be verified")
-	ErrNotInstalled  = errors.New("module is not installed")
-	ErrUnknownModule = errors.New("unknown module")
+	ErrAlreadyRunning = errors.New("already running")
+	ErrPortInUse      = errors.New("port in use")
+	ErrNotOwned       = errors.New("process ownership could not be verified")
+	ErrNotInstalled   = errors.New("module is not installed")
+	ErrUnknownModule  = errors.New("unknown module")
 )

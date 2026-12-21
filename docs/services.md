@@ -62,4 +62,6 @@ envkit group up web
 envkit group down web
 ```
 
-A group starts services in member order and stops them in reverse order. It uses each member's configured port.
+A group starts services in member order, skips already-running members, and stops starting new members at the first failure. Services that started successfully keep running. Fix the reported failure and run `envkit group up` again to resume.
+
+Group shutdown attempts every member in reverse order. Services use their configured ports.

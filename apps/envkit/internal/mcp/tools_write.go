@@ -56,9 +56,14 @@ func addWriteTools(s *sdk.Server, d Deps) {
 				return d.Services.Run(ctx, action, in.Targets, in.Port)
 			}))
 	}
-	for name, action := range map[string]string{"group_up": "start", "group_down": "stop"} {
-		sdk.AddTool(s, tool(name, "Run "+action+" for every service in a startup group", action == "stop"),
-			handler(func(ctx context.Context, in groupArg) (any, error) { return d.Services.RunGroup(ctx, action, in.Name) }))
+	for _, op := range []struct{ name, action, description string }{
+		{"group_up", "start", "Start group members in order and stop on the first failure"},
+		{"group_down", "stop", "Stop group members in reverse order"},
+	} {
+		sdk.AddTool(s, tool(op.name, op.description, op.action == "stop"),
+			handler(func(ctx context.Context, in groupArg) (any, error) {
+				return d.Services.RunGroup(ctx, op.action, in.Name)
+			}))
 	}
 	sdk.AddTool(s, tool("site_add", "Add or replace a site; restart its web server to apply", false),
 		handler(func(ctx context.Context, in siteArg) (any, error) {

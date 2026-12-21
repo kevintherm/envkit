@@ -31,7 +31,7 @@ This is the only place where status is tracked. Statuses are `todo`, `doing`, `d
 | sites + FlyEnv import | done | 2026-12-21, served PHP through nginx and imported insight.test into scratch state |
 | hosts | done | 2026-12-21, atomic replacement and shared loopback addresses verified against fixtures. |
 | CA / SSL | done | 2026-12-21, verified nginx HTTPS against the generated CA. System keychain trust skipped to preserve the machine configuration. |
-| startup groups | done | 2026-12-21, scratch stack brought up in member order and stopped in reverse order |
+| startup groups | done | 2026-12-21, scratch stack brought up and stopped. Regression tests verify fail-fast startup and resuming a partially running group. |
 
 The macOS stack passed [the P1 smoke test](../scripts/smoke.sh). The prototype enables automatic CA trust on macOS and supports unprivileged listener ports.
 

@@ -37,7 +37,7 @@ group create|add|rm|list|up|down <name> | mcp serve [--http [--addr a]] | mcp to
 
 ## Failure semantics
 
-- In a batch (`start a b c`, `group up`), one failure never aborts its siblings. Each item reports an `Outcome` (`ok|failed|skipped|unknown`) with a reason, and the command exits 1 if any required item failed.
+- Direct service batches attempt every target. Startup groups follow the ordering and failure behavior in [the services guide](services.md#group-a-stack). Each item reports an `Outcome` (`ok|failed|skipped|unknown`), and the command exits 1 if any required item failed.
 - A supplementary step, such as a DNS cache flush after a hosts write, reports only its own failure. It never rolls back or fails the step it follows.
 - A stop counts only once it's verified. A PID is stopped only after a re-check shows it's gone.
 - Every `return err` in a use case needs an answer to one question: what happens to the work already completed? Partial results are preserved and reported.
