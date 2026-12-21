@@ -44,7 +44,7 @@ func (Readiness) Wait(ctx context.Context, plan domain.ServicePlan, alive func(c
 		conn, err := dialer.DialContext(ctx, network, addr)
 		if err == nil {
 			conn.Close()
-			if plan.ReadyPath == "" || httpReady(ctx, addr, plan.ReadyPath) {
+			if plan.ReadyPath == "" || httpReady(ctx, network, addr, plan.ReadyPath) {
 				return alive(ctx)
 			}
 		}
@@ -90,14 +90,25 @@ func (f Files) LogTail(ctx context.Context, id domain.InstanceID, lines int) (st
 	return strings.TrimSpace(string(bytes.Join(rows[max(0, len(rows)-lines):], []byte("\n")))), nil
 }
 
-func httpReady(ctx context.Context, addr, path string) bool {
+func httpReady(ctx context.Context, network, addr, path string) bool {
 	ctx, cancel := context.WithTimeout(ctx, time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+addr+path, nil)
+	client := http.DefaultClient
+	host := addr
+	if network == "unix" {
+		transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			var dialer net.Dialer
+			return dialer.DialContext(ctx, network, addr)
+		}}
+		defer transport.CloseIdleConnections()
+		client = &http.Client{Transport: transport}
+		host = "localhost"
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+host+path, nil)
 	if err != nil {
 		return false
 	}
-	resp, err := http.DefaultClient.Do(req)
+	resp, err := client.Do(req)
 	if err != nil {
 		return false
 	}

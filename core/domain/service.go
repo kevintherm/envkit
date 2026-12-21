@@ -43,7 +43,7 @@ type ServicePlan struct {
 	Port       PortSpec
 	ExtraPorts []PortSpec
 	Socket     string
-	// ReadyPath, when set, makes readiness an HTTP GET on Port that must
+	// ReadyPath, when set, makes readiness an HTTP GET on Port or Socket that must
 	// return 200, for services that listen before they are usable.
 	ReadyPath   string
 	Dirs        []string

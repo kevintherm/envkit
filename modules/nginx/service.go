@@ -22,6 +22,10 @@ func Plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 	if pid == "" {
 		pid = filepath.Join(p.Run, "nginx-native.pid")
 	}
+	socket := p.Socket
+	if socket == "" {
+		socket = filepath.Join(p.Run, "nginx.sock")
+	}
 	plan := domain.ServicePlan{
 		Process: domain.ProcessSpec{ID: in.ID, Bin: in.Install.Bins["nginx"], Marker: config,
 			Args: []string{"-p", p.Server, "-e", "stderr", "-c", config}},
@@ -29,8 +33,9 @@ func Plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 		Port:        domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: in.Port},
 		Dirs:        []string{p.Server, p.WWW, temp},
 		NativeFiles: []string{pid},
+		Socket:      socket, ReadyPath: "/ready",
 	}
-	paths := []string{p.Server, p.WWW, temp, pid}
+	paths := []string{p.Server, p.WWW, temp, pid, socket}
 	for _, path := range paths {
 		if strings.ContainsAny(path, "$\r\n\x00") {
 			return domain.ServicePlan{}, fmt.Errorf("unsupported nginx path %q", path)
@@ -50,12 +55,17 @@ pid %s;
 error_log stderr notice;
 events { worker_connections 256; }
 http {
-    access_log off;
+%s    access_log off;
     client_body_temp_path %s;
     proxy_temp_path %s;
     fastcgi_temp_path %s;
     uwsgi_temp_path %s;
     scgi_temp_path %s;
+    server {
+        listen %s;
+        location = /ready { return 200; }
+        location / { return 404; }
+    }
     server {
         listen 127.0.0.1:%d;
         server_name localhost;
@@ -66,8 +76,8 @@ http {
         location / { try_files $uri $uri/ =404; }
     }
 %s}
-`, domain.ManagedHeader, q(pid), q(filepath.Join(temp, "client")), q(filepath.Join(temp, "proxy")),
-		q(filepath.Join(temp, "fastcgi")), q(filepath.Join(temp, "uwsgi")), q(filepath.Join(temp, "scgi")),
+`, domain.ManagedHeader, q(pid), mimeTypes, q(filepath.Join(temp, "client")), q(filepath.Join(temp, "proxy")),
+		q(filepath.Join(temp, "fastcgi")), q(filepath.Join(temp, "uwsgi")), q(filepath.Join(temp, "scgi")), q("unix:"+socket),
 		in.Port, q(p.WWW), sites)
 	plan.Files = []domain.ManagedFile{{Path: config, Data: []byte(data)}}
 	return plan, nil

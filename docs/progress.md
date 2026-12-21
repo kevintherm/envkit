@@ -23,7 +23,7 @@ This is the only place where status is tracked. Statuses are `todo`, `doing`, `d
 
 | Item | Status | Notes |
 |---|---|---|
-| nginx | done | 2026-12-21, HTTP and HTTPS served from scratch configuration |
+| nginx | done | 2026-12-21, HTTP and HTTPS served from scratch configuration. Static asset media types and socket readiness verified with a local PHP site. |
 | php (CLI + FPM) | done | 2026-12-21, CLI selection and parallel PHP 8.3/8.5 FPM verified |
 | mysql | done | 2026-12-21, initialized and verified healthy on an alternate port |
 | postgresql | done | 2026-12-21, initialized, queried through its own socket, and restarted |
