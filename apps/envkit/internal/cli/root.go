@@ -31,6 +31,7 @@ func Run(ctx context.Context, args []string, out, stderr io.Writer, inventory us
 	root.SetErr(stderr)
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
 	root.AddCommand(modulesCommand(inventory), versionsCommand(inventory), installCommand(inventory), statusCommand(inventory), groupCommand(services), siteCommand(sites, services), configCommand(services), caCommand(admin), hostsCommand(sites, admin), useCommand(services), envCommand(services), staticWorker(admin), dnsWorker(admin), mkcertCommand(services), tunnelCommand(admin.Tunnel), ftpCommand(admin.FTP), ftpWorker(admin), podmanCommand(admin.Podman), mcpCommand(inventory, services, sites, admin), dataCommand(services))
+	root.AddCommand(devCommand(sites, services, admin), devWorker(admin))
 	for _, action := range []string{"start", "stop", "restart"} {
 		root.AddCommand(serviceCommand(action, services))
 	}

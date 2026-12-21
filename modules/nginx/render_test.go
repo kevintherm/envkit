@@ -35,3 +35,26 @@ func TestPlanKeepsNginxWritesUnderEnvkitHome(t *testing.T) {
 		t.Fatalf("unexpected process plan: %+v", plan.Process)
 	}
 }
+
+func TestDevSiteRoutesAPIAndVite(t *testing.T) {
+	site := domain.Site{Domain: "app.test", TLS: true, Dev: &domain.DevProject{
+		Frontend: "/src/web", Backend: "/src/api", Package: ".", FrontendPort: 15173, BackendPort: 13001,
+	}}
+	config, tls, err := vhosts([]domain.SiteBinding{{Site: site, PEM: "/envkit/ca/app.pem"}}, 18080, 18443)
+	if err != nil || !tls {
+		t.Fatalf("vhosts: TLS %t, error %v", tls, err)
+	}
+	for _, fragment := range []string{
+		"server_name app.test;", "listen 127.0.0.1:18443 ssl;",
+		"location = /api {", "location ^~ /api/ {", "proxy_pass http://127.0.0.1:13001;",
+		"location / {", "proxy_pass http://127.0.0.1:15173;", "proxy_set_header Host $http_host;",
+		"proxy_set_header Upgrade $http_upgrade;", "proxy_set_header Connection $envkit_upgrade;",
+	} {
+		if !strings.Contains(config, fragment) {
+			t.Errorf("config missing %q", fragment)
+		}
+	}
+	if strings.Contains(config, "root ") {
+		t.Error("development site exposes a document root")
+	}
+}

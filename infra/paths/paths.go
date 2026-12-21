@@ -52,6 +52,7 @@ func (l Layout) Config() string { return filepath.Join(l.Root, "config.json") }
 
 // Run holds pid files and unix sockets. Kept short: macOS caps socket paths at 104 bytes.
 func (l Layout) Run() string               { return filepath.Join(l.Root, "run") }
+func (l Layout) DevRun() string            { return filepath.Join(l.Run(), "dev") }
 func (l Layout) Logs() string              { return filepath.Join(l.Root, "logs") }
 func (l Layout) Data(name string) string   { return filepath.Join(l.Root, "data", name) }
 func (l Layout) Server(name string) string { return filepath.Join(l.Root, "server", name) }

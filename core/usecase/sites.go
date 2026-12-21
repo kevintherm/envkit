@@ -68,6 +68,13 @@ func (s Sites) Add(ctx context.Context, site domain.Site) error {
 					return fmt.Errorf("hostname %s is already assigned to %s", name, existing.Domain)
 				}
 			}
+			if site.Dev != nil && existing.Dev != nil {
+				for _, port := range site.Dev.Ports() {
+					if slices.Contains(existing.Dev.Ports(), port) {
+						return fmt.Errorf("development port %d is already assigned to %s", port, existing.Domain)
+					}
+				}
+			}
 		}
 		data, err := json.Marshal(site)
 		if err == nil {
@@ -79,6 +86,19 @@ func (s Sites) Add(ctx context.Context, site domain.Site) error {
 
 func siteNames(site domain.Site) []string {
 	return append([]string{site.Domain}, site.Aliases...)
+}
+
+func (s Sites) Development(ctx context.Context, name string) (domain.Site, error) {
+	sites, err := s.List(ctx)
+	if err != nil {
+		return domain.Site{}, err
+	}
+	for _, site := range sites {
+		if site.Domain == name && site.Dev != nil {
+			return site, nil
+		}
+	}
+	return domain.Site{}, fmt.Errorf("unknown development site %q (see envkit dev init --help)", name)
 }
 
 func (s Sites) Remove(ctx context.Context, name string) error {

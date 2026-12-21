@@ -47,7 +47,11 @@ func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command 
 						ca = domain.CAEnvkit
 					}
 				}
-				fmt.Fprintf(out, "%s\t%s\t%s\t%s\t%t\t%s\n", row.Domain, row.WebServer(), row.DocumentRoot, row.PHP, row.TLS, ca)
+				root := row.DocumentRoot
+				if row.Dev != nil {
+					root = "dev: " + row.Dev.Frontend + " + " + row.Dev.Backend
+				}
+				fmt.Fprintf(out, "%s\t%s\t%s\t%s\t%t\t%s\n", row.Domain, row.WebServer(), root, row.PHP, row.TLS, ca)
 			}
 		})
 	}}

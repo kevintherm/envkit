@@ -29,7 +29,14 @@ func (s Site) Validate() error {
 			return fmt.Errorf("invalid site hostname %q", name)
 		}
 	}
-	if !filepath.IsAbs(s.DocumentRoot) || strings.ContainsAny(s.DocumentRoot, "$\r\n\x00") {
+	if s.Dev != nil {
+		if s.WebServer() != "nginx" || !s.TLS || !strings.HasSuffix(s.Domain, ".test") || s.DocumentRoot != "" || s.PHP != "" {
+			return fmt.Errorf("development sites require a .test hostname and nginx HTTPS")
+		}
+		if err := s.Dev.Validate(); err != nil {
+			return err
+		}
+	} else if !filepath.IsAbs(s.DocumentRoot) || strings.ContainsAny(s.DocumentRoot, "$\r\n\x00") {
 		return fmt.Errorf("invalid site document root %q", s.DocumentRoot)
 	}
 	if s.CA != "" && s.CA != CAEnvkit && s.CA != CAMkcert && s.CA != legacyCA {

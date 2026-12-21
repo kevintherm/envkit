@@ -12,6 +12,7 @@ import (
 	"github.com/kevintherm/envkit/infra/cloudflare"
 	"github.com/kevintherm/envkit/infra/command"
 	"github.com/kevintherm/envkit/infra/config"
+	"github.com/kevintherm/envkit/infra/dev"
 	"github.com/kevintherm/envkit/infra/discover"
 	"github.com/kevintherm/envkit/infra/dnsserve"
 	"github.com/kevintherm/envkit/infra/flyenvdata"
@@ -64,6 +65,8 @@ func Build() (usecase.Inventory, usecase.Services, usecase.Sites, cli.Admin) {
 		ServeStatic: func(ctx context.Context, cfg string) error { return httpserve.Run(ctx, layout, cfg) },
 		ServeDNS:    func(ctx context.Context, cfg string) error { return dnsserve.Run(ctx, layout, cfg) },
 		ServeFTP:    func(ctx context.Context, cfg string) error { return ftpserve.Run(ctx, layout, cfg) },
+		RunDev:      dev.Runner{Paths: layout}.Run,
+		DevWorker:   proc.Runner{Paths: layout}.ForegroundWorker,
 	}
 	return catalog, services, sites, admin
 }

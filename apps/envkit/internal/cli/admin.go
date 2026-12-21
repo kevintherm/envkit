@@ -20,6 +20,8 @@ type Admin struct {
 	ApplyHosts  func(context.Context, io.Reader) error
 	ServeDNS    func(context.Context, string) error
 	ServeFTP    func(context.Context, string) error
+	RunDev      func(context.Context, domain.Site, io.Writer) error
+	DevWorker   func(context.Context, string, string, []string) error
 	Tunnel      usecase.Tunnel
 	FTP         usecase.FTP
 	Podman      usecase.Podman

@@ -31,8 +31,15 @@ func vhosts(sites []domain.SiteBinding, port, tlsPort uint16) (string, bool, err
 			fmt.Fprintf(&config, "        ssl_certificate %[1]s;\n        ssl_certificate_key %[1]s;\n", strconv.Quote(binding.PEM))
 			config.WriteString("        ssl_protocols TLSv1.2 TLSv1.3;\n")
 		}
-		fmt.Fprintf(&config, "        server_name %s;\n        root %s;\n",
-			strings.Join(append([]string{binding.Domain}, binding.Aliases...), " "), strconv.Quote(binding.DocumentRoot))
+		fmt.Fprintf(&config, "        server_name %s;\n", strings.Join(append([]string{binding.Domain}, binding.Aliases...), " "))
+		if binding.Dev != nil {
+			proxyLocation(&config, "= /api", binding.Dev.BackendPort)
+			proxyLocation(&config, "^~ /api/", binding.Dev.BackendPort)
+			proxyLocation(&config, "/", binding.Dev.FrontendPort)
+			config.WriteString("    }\n")
+			continue
+		}
+		fmt.Fprintf(&config, "        root %s;\n", strconv.Quote(binding.DocumentRoot))
 		config.WriteString("        location ~ /\\. { return 404; }\n")
 		if binding.PHP == "" {
 			config.WriteString("        index index.html;\n        location ~ \\.php(?:/|$) { return 404; }\n        location / { try_files $uri $uri/ =404; }\n")

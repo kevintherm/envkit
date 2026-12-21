@@ -2,7 +2,7 @@
 
 The [supported module table](modules.md#supported-modules) lists the components selected for the Go rewrite. See [progress.md](progress.md) for implementation phases and verification.
 
-The shared features in scope are service discovery and lifecycle, runtime selection, virtual hosts and FlyEnv site import, managed hosts entries, local certificate authority, startup groups, MySQL and PostgreSQL import, and an MCP server over the same use cases.
+The shared features in scope are service discovery and lifecycle, runtime selection, virtual hosts and FlyEnv site import, managed hosts entries, local certificate authority, startup groups, MySQL and PostgreSQL import, an MCP server over the same use cases, and the Vite and Go development workflow added at the user's request ([ADR 0015](decisions/0015-dev-workflow.md)).
 
 ## Out of scope
 

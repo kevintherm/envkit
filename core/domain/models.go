@@ -28,13 +28,14 @@ type Release struct {
 }
 
 type Site struct {
-	Domain       string   `json:"domain"`
-	Server       string   `json:"server,omitempty"`
-	Aliases      []string `json:"aliases,omitempty"`
-	DocumentRoot string   `json:"document_root"`
-	PHP          Version  `json:"php,omitempty"`
-	TLS          bool     `json:"tls"`
-	CA           string   `json:"ca,omitempty"`
+	Domain       string      `json:"domain"`
+	Server       string      `json:"server,omitempty"`
+	Aliases      []string    `json:"aliases,omitempty"`
+	DocumentRoot string      `json:"document_root"`
+	PHP          Version     `json:"php,omitempty"`
+	TLS          bool        `json:"tls"`
+	CA           string      `json:"ca,omitempty"`
+	Dev          *DevProject `json:"dev,omitempty"`
 }
 
 type Group struct {

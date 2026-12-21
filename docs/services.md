@@ -51,6 +51,8 @@ envkit restart nginx
 
 Open `https://another.test/` after trusting the local CA. For a static site, omit `--php` and point to the directory containing `index.html`. nginx selects the site by hostname, so its sites and aliases can share the forwarding address. Sites on other web servers keep their own configured addresses.
 
+To run a Vite frontend and a live-rebuilding Go backend at one of these hostnames, see [Develop a Vite and Go app]({{ '/development/' | relative_url }}).
+
 ## Group a stack
 
 Once nginx and Redis are installed, put them in a named group:

@@ -55,7 +55,7 @@ pid %s;
 error_log stderr notice;
 events { worker_connections 256; }
 http {
-%s    access_log off;
+%s%s    access_log off;
     client_body_temp_path %s;
     proxy_temp_path %s;
     fastcgi_temp_path %s;
@@ -76,7 +76,7 @@ http {
         location / { try_files $uri $uri/ =404; }
     }
 %s}
-`, domain.ManagedHeader, q(pid), mimeTypes, q(filepath.Join(temp, "client")), q(filepath.Join(temp, "proxy")),
+`, domain.ManagedHeader, q(pid), mimeTypes, upgradeMap, q(filepath.Join(temp, "client")), q(filepath.Join(temp, "proxy")),
 		q(filepath.Join(temp, "fastcgi")), q(filepath.Join(temp, "uwsgi")), q(filepath.Join(temp, "scgi")), q("unix:"+socket),
 		in.Port, q(p.WWW), sites)
 	plan.Files = []domain.ManagedFile{{Path: config, Data: []byte(data)}}
