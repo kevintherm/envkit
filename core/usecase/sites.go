@@ -43,6 +43,18 @@ func sitesFrom(raw json.RawMessage) ([]domain.Site, error) {
 }
 
 func (s Sites) Add(ctx context.Context, site domain.Site) error {
+	return s.put(ctx, site, false)
+}
+
+// ReplaceDevelopment updates a registered development site in one config write.
+func (s Sites) ReplaceDevelopment(ctx context.Context, site domain.Site) error {
+	if site.Dev == nil {
+		return fmt.Errorf("%s is not a development site", site.Domain)
+	}
+	return s.put(ctx, site, true)
+}
+
+func (s Sites) put(ctx context.Context, site domain.Site, replace bool) error {
 	if err := site.Validate(); err != nil {
 		return err
 	}
@@ -58,7 +70,16 @@ func (s Sites) Add(ctx context.Context, site domain.Site) error {
 	}
 	return updateField(ctx, s.Config, "sites", func(sites map[string]json.RawMessage) error {
 		proposed := siteNames(site)
-		for _, value := range sites {
+		if replace {
+			var current domain.Site
+			if err := json.Unmarshal(sites[site.Domain], &current); err != nil || current.Dev == nil {
+				return fmt.Errorf("unknown development site %q", site.Domain)
+			}
+		}
+		for name, value := range sites {
+			if replace && name == site.Domain {
+				continue
+			}
 			var existing domain.Site
 			if err := json.Unmarshal(value, &existing); err != nil {
 				return err

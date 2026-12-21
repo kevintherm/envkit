@@ -28,3 +28,29 @@ func TestDevSiteValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestDevBackendPaths(t *testing.T) {
+	p := DevProject{Frontend: "/w", Backend: "/a", Package: ".", FrontendPort: 15173, BackendPort: 13001}
+	if got := p.Routes(); len(got) != 1 || got[0] != "/api" {
+		t.Fatalf("default routes = %v", got)
+	}
+	for in, want := range map[string]string{"storage/": "/storage", " /storage-upload ": "/storage-upload", "/api": "/api"} {
+		if got := NormalizeBackendPath(in); got != want {
+			t.Errorf("NormalizeBackendPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+	p.BackendPaths = []string{"/api", "/storage", "/storage-upload", "/v1/files"}
+	if err := p.Validate(); err != nil {
+		t.Fatalf("valid paths rejected: %v", err)
+	}
+	for _, bad := range []string{"/", "storage", "/a/../b", "/a//b", "/a b", "/a;b", "/a{b}", "/$x", "/api"} {
+		q := p
+		q.BackendPaths = []string{"/api", bad}
+		if bad != "/api" {
+			q.BackendPaths = []string{bad}
+		}
+		if q.Validate() == nil {
+			t.Errorf("accepted backend paths %q", q.BackendPaths)
+		}
+	}
+}

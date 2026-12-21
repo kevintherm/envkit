@@ -33,8 +33,12 @@ func vhosts(sites []domain.SiteBinding, port, tlsPort uint16) (string, bool, err
 		}
 		fmt.Fprintf(&config, "        server_name %s;\n", strings.Join(append([]string{binding.Domain}, binding.Aliases...), " "))
 		if binding.Dev != nil {
-			proxyLocation(&config, "= /api", binding.Dev.BackendPort)
-			proxyLocation(&config, "^~ /api/", binding.Dev.BackendPort)
+			// The backend enforces its own upload limits.
+			config.WriteString("        client_max_body_size 0;\n")
+			for _, prefix := range binding.Dev.Routes() {
+				proxyLocation(&config, "= "+prefix, binding.Dev.BackendPort)
+				proxyLocation(&config, "^~ "+prefix+"/", binding.Dev.BackendPort)
+			}
 			proxyLocation(&config, "/", binding.Dev.FrontendPort)
 			config.WriteString("    }\n")
 			continue

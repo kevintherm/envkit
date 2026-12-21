@@ -107,6 +107,7 @@ The [P6 smoke test](../scripts/smoke.sh) runs both items.
 | Promote the Go rewrite to the default branch | done | 2026-12-21, `main` carries the Go rewrite and `legacy` preserves the FlyEnv TypeScript tree. |
 | Rename the Go project to envkit | done | 2026-12-21, renamed the CLI and Go workspace paths. Existing state remains readable under [ADR 0014](decisions/0014-envkit-name.md). The integration suite passed with skips for optional modules whose executables were unavailable. |
 | Vite and Go development workflow | done | 2026-12-21, in a scratch home on alternate ports, a Vite 8 React app and a Go backend served through nginx HTTPS. `/api` reached Go, the HMR WebSocket upgraded, and edits rebuilt Go. A failed build kept the last backend serving. Interrupt and `SIGKILL` both left no child processes. ([ADR 0015](decisions/0015-dev-workflow.md)) |
+| Development site backend paths | done | 2026-12-21, on the user's Vite and Go project, `/storage` and `/storage-upload` reached Go and look-alike paths stayed with Vite. A 2.5 MB upload passed nginx without a 413. ([ADR 0016](decisions/0016-dev-backend-paths.md)) |
 | Publish user guides | done | GitHub Pages builds the guides in [docs/](index.md) from `main`. |
 
 The install verification used scratch homes. The race integration suite skipped modules without binaries at discovery time. Podman had no installed client and Pure-FTPd required cached sudo credentials. A second pass used catalog-installed binaries for the remaining smoke tests.

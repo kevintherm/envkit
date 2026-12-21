@@ -57,4 +57,26 @@ func TestDevSiteRoutesAPIAndVite(t *testing.T) {
 	if strings.Contains(config, "root ") {
 		t.Error("development site exposes a document root")
 	}
+	if !strings.Contains(config, "client_max_body_size 0;") {
+		t.Error("development site keeps nginx's 1 MB upload limit")
+	}
+}
+
+func TestDevSiteRoutesExtraBackendPaths(t *testing.T) {
+	site := domain.Site{Domain: "app.test", TLS: true, Dev: &domain.DevProject{
+		Frontend: "/src/web", Backend: "/src/api", Package: ".", FrontendPort: 15173, BackendPort: 13001,
+		BackendPaths: []string{"/api", "/storage", "/storage-upload"},
+	}}
+	config, _, err := vhosts([]domain.SiteBinding{{Site: site, PEM: "/envkit/ca/app.pem"}}, 18080, 18443)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fragment := range []string{"location = /api {", "location = /storage {", "location ^~ /storage/ {", "location = /storage-upload {"} {
+		if !strings.Contains(config, fragment) {
+			t.Errorf("config missing %q", fragment)
+		}
+	}
+	if strings.Contains(config, "location ^~ /storage {") {
+		t.Error("/storage prefix would also capture /storage-upload and /storagefoo")
+	}
 }

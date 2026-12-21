@@ -1,6 +1,6 @@
 # 0015: First-party Vite and Go development workflow
 
-Status: Accepted (2026-12-21).
+Status: Accepted (2026-12-21). The fixed `/api` route is superseded by [ADR 0016](0016-dev-backend-paths.md).
 
 ## Context
 

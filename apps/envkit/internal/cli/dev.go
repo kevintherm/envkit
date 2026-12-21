@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/kevintherm/envkit/core/domain"
@@ -30,6 +31,8 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 		},
 	}
 	var project domain.DevProject
+	var extraPaths []string
+	var replace bool
 	init := &cobra.Command{
 		Use: "init <domain>", Short: "Register a Vite and Go project as an nginx HTTPS site", Args: arguments(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -41,11 +44,24 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 			if p.Backend, err = filepath.Abs(p.Backend); err != nil {
 				return err
 			}
+			p.BackendPaths = []string{domain.DefaultBackendPath}
+			for _, prefix := range extraPaths {
+				if prefix = domain.NormalizeBackendPath(prefix); !slices.Contains(p.BackendPaths, prefix) {
+					p.BackendPaths = append(p.BackendPaths, prefix)
+				}
+			}
 			hostname := strings.ToLower(args[0])
-			if err := sites.Add(cmd.Context(), domain.Site{Domain: hostname, TLS: true, Dev: &p}); err != nil {
+			site := domain.Site{Domain: hostname, TLS: true, Dev: &p}
+			add, verb := sites.Add, "Registered"
+			if replace {
+				add, verb = sites.ReplaceDevelopment, "Updated"
+			}
+			if err := add(cmd.Context(), site); err != nil {
 				return err
 			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Registered %s. Run envkit hosts sync, then envkit restart nginx if nginx is already running.\n", hostname)
+			out := cmd.OutOrStdout()
+			fmt.Fprintf(out, "%s %s. Go handles %s; Vite handles everything else.\n", verb, hostname, strings.Join(p.BackendPaths, ", "))
+			fmt.Fprintln(out, "Run envkit hosts sync, then envkit restart nginx if nginx is already running.")
 			return nil
 		},
 	}
@@ -54,6 +70,8 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 	init.Flags().StringVar(&project.Package, "go-package", ".", "Go main package relative to the backend directory")
 	init.Flags().Uint16Var(&project.FrontendPort, "frontend-port", 5173, "Vite loopback port")
 	init.Flags().Uint16Var(&project.BackendPort, "backend-port", 3001, "Go loopback port")
+	init.Flags().StringArrayVar(&extraPaths, "backend-path", nil, "Also send this URL path prefix to Go, in addition to /api (repeatable)")
+	init.Flags().BoolVar(&replace, "replace", false, "Update an existing development site instead of adding one")
 	root.AddCommand(init)
 	return root
 }
