@@ -2,7 +2,7 @@
 
 A Go CLI for managing local web servers, runtimes, databases, and supporting services. envkit focuses on macOS, with Linux as a secondary target, and can run alongside FlyEnv.
 
-[Documentation](https://kevintherm.github.io/envkit/) · [Supported modules](docs/scope.md) · [Legacy FlyEnv source](https://github.com/kevintherm/envkit/tree/legacy)
+[Documentation](https://kevintherm.github.io/envkit/) · [Supported modules](https://kevintherm.github.io/envkit/modules/#supported-modules) · [Legacy FlyEnv source](https://github.com/kevintherm/envkit/tree/legacy)
 
 ## Install from source
 

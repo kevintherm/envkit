@@ -73,6 +73,9 @@ ul, ol { padding-left: 1.25rem; }
 li + li { margin-top: .35rem; }
 code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; }
 :not(pre) > code { padding: .09em .3em; background: var(--panel); border-radius: .2em; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; margin-block: 1rem; font-size: .94rem; }
+th, td { padding: .45rem .65rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+th { background: var(--panel); }
 pre {
   padding: 1rem 1.15rem;
   border-radius: .55rem;
