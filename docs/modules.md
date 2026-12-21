@@ -19,34 +19,36 @@ envkit versions node --online
 
 Use the module name exactly as shown. The install paths below are typical on macOS. Check `envkit versions <module> --online` for archives for your platform.
 
-| Module | Kind | Install path |
-|---|---|---|
-| `nginx` | Web server | Archive or Homebrew |
-| `php` | Runtime and PHP-FPM service | Archive or Homebrew |
-| `mysql` | Database | Archive or Homebrew |
-| `postgresql` | Database | Homebrew |
-| `redis` | Data store | Homebrew |
-| `apache` | Web server | Homebrew formula `httpd` |
-| `caddy` | Web server | Archive or Homebrew |
-| `frankenphp` | Web server with embedded PHP | Archive |
-| `http-serve` | Static file server | Built in |
-| `node` | Runtime | Archive or Homebrew |
-| `go` | Toolchain | Archive or Homebrew |
-| `java` | Runtime and JDK | Archive or Homebrew formula `openjdk` |
-| `rust` | Toolchain | Homebrew |
-| `swoole-cli` | Runtime | Archive |
-| `roadrunner` | PHP application server | Archive |
-| `mkcert` | Local certificate tool | Archive or Homebrew |
-| `dns` | DNS server | Built in |
-| `numa` | DNS server | Archive |
-| `cloudflared` | Tunnel client | Archive or Homebrew |
-| `cloudflare-tunnel` | Managed tunnel service | Uses the `cloudflared` install |
-| `mailpit` | Local mail catcher | Archive or Homebrew |
-| `pure-ftpd` | FTP server | Homebrew. Starting the service requires sudo. |
-| `ftp-srv` | FTP server | Built in |
-| `minio` | Object storage | Archive |
-| `rustfs` | Object storage | Archive |
-| `podman` | Container management | Homebrew |
+| Module | Kind | Install path | Default ports |
+|---|---|---|---|
+| `nginx` | Web server | Archive or Homebrew | 8080 HTTP, 8443 HTTPS |
+| `php` | Runtime and PHP-FPM service | Archive or Homebrew | Unix socket (PHP-FPM) |
+| `mysql` | Database | Archive or Homebrew | 3306 TCP |
+| `postgresql` | Database | Homebrew | 5432 TCP |
+| `redis` | Data store | Homebrew | 6379 TCP |
+| `apache` | Web server | Homebrew formula `httpd` | 8081 HTTP, 8444 HTTPS |
+| `caddy` | Web server | Archive or Homebrew | 8082 HTTP, 8445 HTTPS |
+| `frankenphp` | Web server with embedded PHP | Archive | 8083 HTTP, 8446 HTTPS |
+| `http-serve` | Static file server | Built in | 8090 HTTP |
+| `node` | Runtime | Archive or Homebrew | — |
+| `go` | Toolchain | Archive or Homebrew | — |
+| `java` | Runtime and JDK | Archive or Homebrew formula `openjdk` | — |
+| `rust` | Toolchain | Homebrew | — |
+| `swoole-cli` | Runtime | Archive | — |
+| `roadrunner` | PHP application server | Archive | 8091 HTTP |
+| `mkcert` | Local certificate tool | Archive or Homebrew | — |
+| `dns` | DNS server | Built in | 10053 TCP/UDP |
+| `numa` | DNS server | Archive | 15353 DNS (TCP/UDP), 15380 API |
+| `cloudflared` | Tunnel client | Archive or Homebrew | — |
+| `cloudflare-tunnel` | Managed tunnel service | Uses the `cloudflared` install | 15081 metrics (HTTP) |
+| `mailpit` | Local mail catcher | Archive or Homebrew | 8025 web UI, 1025 SMTP |
+| `pure-ftpd` | FTP server | Homebrew. Starting the service requires sudo. | 2121 control, 40100–40199 passive |
+| `ftp-srv` | FTP server | Built in | 2122 control, 40200–40299 passive |
+| `minio` | Object storage | Archive | 9000 API, 9001 console |
+| `rustfs` | Object storage | Archive | 9100 API, 9101 console |
+| `podman` | Container management | Homebrew | — |
+
+The table shows envkit-managed defaults. HTTPS ports are used for TLS-enabled sites. A dash means envkit doesn't start a listener for that module. To check the configured port on your machine, run `envkit config get <module>.ports.main`.
 
 Use the envkit name even when the Homebrew formula has a different name. For example, run `envkit install apache --brew` to install `httpd`.
 

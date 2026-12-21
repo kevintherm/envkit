@@ -105,6 +105,7 @@ pre code { font-size: .84rem; }
 .primary:focus-visible { outline-color: var(--accent); }
 @media (max-width: 48rem) {
   .layout { grid-template-columns: 1fr; gap: 1.65rem; }
+  table { display: block; overflow-x: auto; }
   nav ul { display: flex; flex-wrap: wrap; gap: .2rem .35rem; }
   nav li + li { margin: 0; }
   nav a { padding: .25rem .5rem; font-size: .9rem; }
