@@ -73,17 +73,39 @@ func (r Runner) Start(ctx context.Context, spec domain.ProcessSpec) (domain.Stat
 	if err := cmd.Start(); err != nil {
 		return result, fmt.Errorf("start %s: %w", spec.ID, err)
 	}
-	go func() { _ = cmd.Wait() }()
+	// Keep the child unreaped until the ownership check, so its PID can't be reused.
+	defer func() { go func() { _ = cmd.Wait() }() }()
 	startCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 3*time.Second)
 	defer cancel()
-	snap, err := inspect(startCtx, cmd.Process.Pid)
+	snap, err := awaitMarker(startCtx, cmd.Process.Pid, spec.Marker, inspect)
 	if err != nil {
-		return result, err
-	}
-	if snap.started == "" || !hasMarker(snap.command, spec.Marker) {
-		return result, fmt.Errorf("start %s: PID %d did not retain the ownership marker", spec.ID, cmd.Process.Pid)
+		return result, fmt.Errorf("start %s: %w", spec.ID, err)
 	}
 	return r.save(startCtx, dir, name, spec.ID, record{PID: cmd.Process.Pid, Started: snap.started, Marker: spec.Marker})
+}
+
+func awaitMarker(ctx context.Context, pid int, marker string, inspect func(context.Context, int) (snapshot, error)) (snapshot, error) {
+	tick := time.NewTicker(20 * time.Millisecond)
+	defer tick.Stop()
+	missing := fmt.Errorf("PID %d did not retain the ownership marker", pid)
+	for {
+		current, err := inspect(ctx, pid)
+		if err != nil {
+			return snapshot{}, err
+		}
+		if current.started == "" {
+			return snapshot{}, missing
+		}
+		if hasMarker(current.command, marker) {
+			return current, nil
+		}
+		// Some services briefly clear their arguments while setting the process title.
+		select {
+		case <-ctx.Done():
+			return snapshot{}, missing
+		case <-tick.C:
+		}
+	}
 }
 
 // save writes the record of a freshly started process, killing it if the

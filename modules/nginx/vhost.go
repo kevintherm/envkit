@@ -33,6 +33,9 @@ func vhosts(sites []domain.SiteBinding, port, tlsPort uint16) (string, bool, err
 		}
 		fmt.Fprintf(&config, "        server_name %s;\n", strings.Join(append([]string{binding.Domain}, binding.Aliases...), " "))
 		if binding.Dev != nil {
+			if binding.Dev.RedirectHTTPS {
+				fmt.Fprintf(&config, "        if ($scheme = http) { return 308 https://%s$request_uri; }\n", binding.Domain)
+			}
 			// The backend enforces its own upload limits.
 			config.WriteString("        client_max_body_size 0;\n")
 			for _, prefix := range binding.Dev.Routes() {

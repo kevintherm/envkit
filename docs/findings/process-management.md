@@ -18,3 +18,4 @@ FlyEnv's stop is deliberately defensive:
 envkit keeps the same guarantees: verify ownership through a `$ENVKIT_HOME` path in the command line, wait 10 s, re-check before removing, and keep the pid file when the result is uncertain.
 
 - 2026-12-21, local PHP-FPM integration run. PHP-FPM can change its command title immediately after a graceful stop signal. [The stop adapter](../../infra/proc/stop.go) waits for the original process identity and checks command-line ownership again before any escalation.
+- 2026-12-22, Fedora nginx restart. `ps` briefly lost the nginx config path during startup, then reported the same PID with its full master-process title. [The start adapter](../../infra/proc/start.go) allows the marker to appear within the startup deadline. Five consecutive restarts passed in a scratch Fedora home.

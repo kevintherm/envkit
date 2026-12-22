@@ -9,11 +9,12 @@ import (
 )
 
 type DevProject struct {
-	Frontend     string `json:"frontend"`
-	Backend      string `json:"backend"`
-	Package      string `json:"go_package"`
-	FrontendPort uint16 `json:"frontend_port"`
-	BackendPort  uint16 `json:"backend_port"`
+	Frontend      string `json:"frontend"`
+	Backend       string `json:"backend"`
+	Package       string `json:"go_package"`
+	FrontendPort  uint16 `json:"frontend_port"`
+	BackendPort   uint16 `json:"backend_port"`
+	RedirectHTTPS bool   `json:"redirect_https,omitempty"`
 	// BackendPaths are the URL path prefixes nginx sends to Go. Empty means DefaultBackendPath.
 	BackendPaths []string `json:"backend_paths,omitempty"`
 }

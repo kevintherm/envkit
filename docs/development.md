@@ -57,6 +57,7 @@ envkit restart nginx
 | `--go-package` | `.` | the main package lives elsewhere, such as `./cmd/server` |
 | `--frontend-port`, `--backend-port` | `5173`, `3001` | another development site already uses those ports |
 | `--backend-path` | none | Go also serves paths outside `/api` (repeatable) |
+| `--redirect-https` | off | you have [portless forwarding]({{ '/services/' | relative_url }}#run-multiple-nginx-sites-without-port-numbers) and want HTTP requests to open the HTTPS URL |
 | `--replace` | off | you're changing a site that's already registered |
 
 `envkit hosts sync` updates `/etc/hosts` and asks for your administrator password.
@@ -94,6 +95,44 @@ Add any overrides from step 1 in front of the command. Open `https://myapp.test/
 - Vite output and Go output share the terminal. Press Ctrl-C to stop Vite, the backend and their child processes.
 
 The command starts nginx if needed and leaves it running after you exit. If the hostname doesn't resolve to the address envkit manages, `envkit dev` prints a warning at startup. Run `envkit hosts sync` and reload the page.
+
+## Start a development site at boot on Fedora
+
+Complete [Fedora certificate trust and loopback forwarding]({{ '/services/' | relative_url }}#trust-the-ca-on-fedora) before enabling a portless site at boot. Make sure the backend listens on loopback as described in [Prepare the project](#1-prepare-the-project). Use `--redirect-https` when registering the site if you want bare hostnames to open over HTTPS.
+
+Save this example as `~/.config/systemd/user/envkit-myapp.service`. Adjust the project directory, site name, and environment variables for your app. Make sure the user service can find `go` and `npm` on its `PATH`.
+
+```ini
+[Unit]
+Description=Local development site for myapp
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/Work/myapp
+Environment=VITE_API_URL=/api
+Environment=ALLOWED_ORIGINS=https://myapp.test
+ExecStartPre=/usr/bin/systemctl is-active --quiet firewalld.service
+ExecStartPre=/usr/bin/mysqladmin --no-defaults --connect-timeout=2 --protocol=TCP --host=127.0.0.1 --port=3306 --silent ping
+ExecStart=%h/.local/bin/envkit dev myapp.test
+Restart=on-failure
+RestartSec=10s
+KillMode=mixed
+TimeoutStopSec=20s
+
+[Install]
+WantedBy=default.target
+```
+
+This unit waits for firewalld and a local MySQL listener before launching the app. Remove or change the MySQL check based on the database your project uses. If MySQL is managed separately, the app retries until that instance is available.
+
+```sh
+loginctl enable-linger "$USER"
+systemctl --user daemon-reload
+systemctl --user enable --now envkit-myapp.service
+journalctl --user -u envkit-myapp.service -f
+```
+
+Lingering starts the user service manager at boot, even before sign-in. [systemd loginctl reference](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html).
 
 ## Troubleshooting
 

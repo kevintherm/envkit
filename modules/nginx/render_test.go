@@ -60,6 +60,23 @@ func TestDevSiteRoutesAPIAndVite(t *testing.T) {
 	if !strings.Contains(config, "client_max_body_size 0;") {
 		t.Error("development site keeps nginx's 1 MB upload limit")
 	}
+	if strings.Contains(config, "return 308") {
+		t.Error("development site redirects without opting in")
+	}
+}
+
+func TestDevSiteRedirectsHTTPToPortlessHTTPS(t *testing.T) {
+	site := domain.Site{Domain: "app.test", TLS: true, Dev: &domain.DevProject{
+		Frontend: "/src/web", Backend: "/src/api", Package: ".", FrontendPort: 15173, BackendPort: 13001,
+		RedirectHTTPS: true,
+	}}
+	config, _, err := vhosts([]domain.SiteBinding{{Site: site, PEM: "/envkit/ca/app.pem"}}, 18080, 18443)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(config, "if ($scheme = http) { return 308 https://app.test$request_uri; }") {
+		t.Errorf("missing HTTP-only redirect to the portless site URL:\n%s", config)
+	}
 }
 
 func TestDevSiteRoutesExtraBackendPaths(t *testing.T) {

@@ -70,6 +70,7 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 	init.Flags().StringVar(&project.Package, "go-package", ".", "Go main package relative to the backend directory")
 	init.Flags().Uint16Var(&project.FrontendPort, "frontend-port", 5173, "Vite loopback port")
 	init.Flags().Uint16Var(&project.BackendPort, "backend-port", 3001, "Go loopback port")
+	init.Flags().BoolVar(&project.RedirectHTTPS, "redirect-https", false, "Redirect HTTP to HTTPS on port 443; requires portless forwarding")
 	init.Flags().StringArrayVar(&extraPaths, "backend-path", nil, "Also send this URL path prefix to Go, in addition to /api (repeatable)")
 	init.Flags().BoolVar(&replace, "replace", false, "Update an existing development site instead of adding one")
 	root.AddCommand(init)
