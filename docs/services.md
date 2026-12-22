@@ -16,6 +16,8 @@ envkit stop redis
 
 A port override applies to that start. To save a service setting, use `envkit config set`, then restart the service. For an occupied port, inspect the reported process and choose an unused port.
 
+Use `envkit doctor --module redis` to check discovery and its main port. Use `envkit logs redis --follow` for the running log or `envkit logs redis --lines 20` for a snapshot.
+
 ## Serve a local site
 
 With nginx installed, create a document root and add a virtual host:
@@ -35,13 +37,23 @@ To create a TLS site, pass `--tls` when adding it. You can trust the envkit CA o
 
 ### Trust the CA on Fedora
 
-Use Fedora's system trust store for the certificate from your current `ENVKIT_HOME`. [Fedora shared certificates](https://fedoraproject.org/wiki/Features/SharedSystemCertificates:Testing#How_to_add_a_systemwide_CA).
+Use `envkit ca trust` to install the public CA from your current `ENVKIT_HOME` into Fedora's system trust store. The same command supports Debian-style certificate stores. [Fedora shared certificates](https://fedoraproject.org/wiki/Features/SharedSystemCertificates:Testing#How_to_add_a_systemwide_CA).
 
 ```sh
-ca=$(envkit ca init)
-sudo install -m 0644 "$ca" /etc/pki/ca-trust/source/anchors/envkit-local-root.crt
-sudo update-ca-trust extract
+envkit site setup demo.test --trust --restart
+envkit doctor demo.test
 ```
+
+`site setup` syncs the managed hosts entries and asks for administrator access when updating system trust or hostnames. The restart flag applies the site configuration to its web server.
+
+### Route a path to another local service
+
+```sh
+envkit site add demo.test "$PWD/public" --server caddy --tls \
+  --proxy /api=http://127.0.0.1:3001
+```
+
+You can repeat `--proxy` on nginx, Apache, Caddy, or FrankenPHP. Each rule maps a path segment and everything under it to an HTTP origin and preserves the request path and query. The longest matching rule wins. The root handles requests that match no proxy rule. Apache WebSocket proxying uses Apache 2.4.47 or newer. To update the rules, pass the site's full configuration again with `site add --replace` and restart its web server.
 
 ## Run multiple nginx sites without port numbers
 
@@ -80,6 +92,8 @@ forward_envkit --permanent
 
 Set `nginx.hosts-address` to the forwarding address, then run `envkit hosts sync`. If another web server serves `127.0.0.1` on ports 80 or 443, requests to that address still go to that server.
 
+Use `envkit doctor demo.test --portless` to check the forwarded listener and HTTPS certificate.
+
 ## Group a stack
 
 Once nginx and Redis are installed, put them in a named group:
@@ -91,6 +105,6 @@ envkit group up web
 envkit group down web
 ```
 
-A group starts services in member order, skips already-running members, and stops starting new members at the first failure. Services that started successfully keep running. Fix the reported failure and run `envkit group up` again to resume.
+A group starts services in member order, skips already-running members, and stops starting new members at the first failure by default. Imported groups preserve FlyEnv's continue-on-failure setting. Services that started successfully keep running. Fix the reported failure and run `envkit group up` again to resume.
 
 Group shutdown attempts every member in reverse order. Services use their configured ports.

@@ -6,6 +6,8 @@
   path: /modules/
 - title: Services and sites
   path: /services/
+- title: Project profiles
+  path: /projects/
 - title: Develop a Vite and Go app
   path: /development/
 - title: Move from FlyEnv

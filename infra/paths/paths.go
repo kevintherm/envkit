@@ -53,6 +53,7 @@ func (l Layout) Config() string { return filepath.Join(l.Root, "config.json") }
 // Run holds pid files and unix sockets. Kept short: macOS caps socket paths at 104 bytes.
 func (l Layout) Run() string               { return filepath.Join(l.Root, "run") }
 func (l Layout) DevRun() string            { return filepath.Join(l.Run(), "dev") }
+func (l Layout) Boot() string              { return filepath.Join(l.Root, "boot") }
 func (l Layout) Logs() string              { return filepath.Join(l.Root, "logs") }
 func (l Layout) Data(name string) string   { return filepath.Join(l.Root, "data", name) }
 func (l Layout) Server(name string) string { return filepath.Join(l.Root, "server", name) }
@@ -133,6 +134,14 @@ func SystemApacheRoot() string { return "/usr" }
 func RuntimeRoots(name string) []string {
 	home, _ := os.UserHomeDir()
 	switch name {
+	case "python":
+		root := os.Getenv("PYENV_ROOT")
+		if root == "" && home != "" {
+			root = filepath.Join(home, ".pyenv")
+		}
+		if filepath.IsAbs(root) {
+			return []string{filepath.Join(root, "versions")}
+		}
 	case "node":
 		root := os.Getenv("NVM_DIR")
 		if root == "" && home != "" {

@@ -3,6 +3,10 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 case "${1:-}" in
+  --compatibility)
+    go test -count=1 -tags integration -run '^Test(ManagedProject|ProxyParity)$' -v ./apps/envkit/internal/wire
+    exit
+    ;;
   --p1)
     go test -count=1 -tags integration -run '^TestP1Stack$' -v ./apps/envkit/internal/wire
     exit

@@ -18,12 +18,14 @@ import (
 type Installer struct{}
 
 func (Installer) Install(ctx context.Context, progress io.Writer, m boundary.Module) (domain.Install, error) {
-	if m.BrewFormula != "" {
-		m.Formula = m.BrewFormula
+	formula := m.BrewFormula
+	if formula == "" {
+		formula = m.Formula
 	}
-	if m.Formula == "" {
+	if formula == "" {
 		return domain.Install{}, fmt.Errorf("%s has no configured Homebrew formula", m.Name)
 	}
+	m.Formula = filepath.Base(formula)
 	bin, err := exec.LookPath("brew")
 	if err != nil {
 		return domain.Install{}, fmt.Errorf("Homebrew must be installed and available on PATH: %w", err)
@@ -62,8 +64,8 @@ func (Installer) Install(ctx context.Context, progress io.Writer, m boundary.Mod
 	if progress == nil {
 		progress = io.Discard
 	}
-	fmt.Fprintf(progress, "Installing %s into the shared Homebrew prefix\n", m.Formula)
-	if err := runner.Stream(ctx, progress, bin, "install", "--formula", "--skip-link", m.Formula); err != nil {
+	fmt.Fprintf(progress, "Installing %s into the shared Homebrew prefix\n", formula)
+	if err := runner.Stream(ctx, progress, bin, "install", "--formula", "--skip-link", formula); err != nil {
 		return domain.Install{}, err
 	}
 	found, err = find()

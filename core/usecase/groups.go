@@ -32,6 +32,12 @@ func (s Services) EditGroup(ctx context.Context, action, name string, targets []
 		return fmt.Errorf("invalid group name %q", name)
 	}
 	for _, target := range targets {
+		if project, ok := strings.CutPrefix(target, domain.ProjectTarget); ok {
+			if _, err := s.Project(ctx, project); err != nil {
+				return err
+			}
+			continue
+		}
 		module, rawVersion, hasVersion := strings.Cut(target, "@")
 		m, err := s.Registry.Lookup(module)
 		if err != nil {
@@ -111,7 +117,8 @@ func (s Services) RunGroup(ctx context.Context, action, name string) ([]domain.S
 			if action == "stop" {
 				slices.Reverse(targets)
 			}
-			return s.runBatch(ctx, action, targets, 0, action == "start")
+			starting := action == "start"
+			return s.runBatch(ctx, action, targets, 0, starting, starting && !group.ContinueOnFailure)
 		}
 	}
 	return nil, fmt.Errorf("unknown group %q", name)

@@ -75,6 +75,10 @@ func parseVhost(text string) (domain.Site, error) {
 			}
 		}
 	}
+	var err error
+	if site.Proxy, err = flyEnvProxyRules(text); err != nil {
+		return site, err
+	}
 	return site, site.Validate()
 }
 

@@ -22,7 +22,7 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 				return err
 			}
 			return services.Files.WithLock(ctx, domain.InstanceID("dev-"+site.Domain), func() error {
-				if _, err := services.Run(ctx, "start", []string{"nginx"}, 0); err != nil && !errors.Is(err, domain.ErrAlreadyRunning) {
+				if _, err := services.Run(ctx, "start", []string{site.WebServer()}, 0); err != nil && !errors.Is(err, domain.ErrAlreadyRunning) {
 					return err
 				}
 				warnUnresolvedHost(ctx, sites, site.Domain, cmd.ErrOrStderr())
@@ -31,10 +31,11 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 		},
 	}
 	var project domain.DevProject
+	var server string
 	var extraPaths []string
 	var replace bool
 	init := &cobra.Command{
-		Use: "init <domain>", Short: "Register a Vite and Go project as an nginx HTTPS site", Args: arguments(1, 1),
+		Use: "init <domain>", Short: "Register a Vite and Go project as an HTTPS site", Args: arguments(1, 1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			p := project
 			var err error
@@ -51,7 +52,7 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 				}
 			}
 			hostname := strings.ToLower(args[0])
-			site := domain.Site{Domain: hostname, TLS: true, Dev: &p}
+			site := domain.Site{Domain: hostname, Server: server, TLS: true, Dev: &p}
 			add, verb := sites.Add, "Registered"
 			if replace {
 				add, verb = sites.ReplaceDevelopment, "Updated"
@@ -61,12 +62,13 @@ func devCommand(sites usecase.Sites, services usecase.Services, admin Admin) *co
 			}
 			out := cmd.OutOrStdout()
 			fmt.Fprintf(out, "%s %s. Go handles %s; Vite handles everything else.\n", verb, hostname, strings.Join(p.BackendPaths, ", "))
-			fmt.Fprintln(out, "Run envkit hosts sync, then envkit restart nginx if nginx is already running.")
+			fmt.Fprintf(out, "Run envkit hosts sync, then envkit restart %s if it is already running.\n", site.WebServer())
 			return nil
 		},
 	}
 	init.Flags().StringVar(&project.Frontend, "frontend", "frontend", "Vite project directory")
 	init.Flags().StringVar(&project.Backend, "backend", "backend", "Go project directory to build and watch")
+	init.Flags().StringVar(&server, "server", "", "Web server: nginx (default), apache, caddy, or frankenphp")
 	init.Flags().StringVar(&project.Package, "go-package", ".", "Go main package relative to the backend directory")
 	init.Flags().Uint16Var(&project.FrontendPort, "frontend-port", 5173, "Vite loopback port")
 	init.Flags().Uint16Var(&project.BackendPort, "backend-port", 3001, "Go loopback port")

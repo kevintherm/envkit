@@ -36,11 +36,13 @@ type Site struct {
 	TLS          bool        `json:"tls"`
 	CA           string      `json:"ca,omitempty"`
 	Dev          *DevProject `json:"dev,omitempty"`
+	Proxy        []ProxyRule `json:"proxy,omitempty"`
 }
 
 type Group struct {
-	Name      string       `json:"name"`
-	Instances []InstanceID `json:"instances"`
+	Name              string       `json:"name"`
+	Instances         []InstanceID `json:"instances"`
+	ContinueOnFailure bool         `json:"continue_on_failure,omitempty"`
 }
 
 type PortSpec struct {

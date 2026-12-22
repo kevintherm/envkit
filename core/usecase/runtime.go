@@ -17,6 +17,10 @@ type RuntimeEnvironment struct {
 }
 
 func (s Services) RuntimeEnvironment(ctx context.Context, name string) (RuntimeEnvironment, error) {
+	return s.runtimeEnvironment(ctx, name, "")
+}
+
+func (s Services) runtimeEnvironment(ctx context.Context, name string, version domain.Version) (RuntimeEnvironment, error) {
 	module, err := s.Registry.Lookup(name)
 	if err != nil {
 		return RuntimeEnvironment{}, err
@@ -24,19 +28,19 @@ func (s Services) RuntimeEnvironment(ctx context.Context, name string) (RuntimeE
 	if module.Runtime == "" {
 		return RuntimeEnvironment{}, fmt.Errorf("%s has no shell environment", name)
 	}
-	doc, err := s.Config.Load(ctx)
-	if err != nil {
-		return RuntimeEnvironment{}, err
-	}
-	settings, err := serviceSettings(doc["modules"], name)
-	if err != nil {
-		return RuntimeEnvironment{}, err
-	}
-	var version domain.Version
-	if settings.Version != "" {
-		version, err = domain.ParseVersion(settings.Version)
+	if version == "" {
+		doc, err := s.Config.Load(ctx)
 		if err != nil {
 			return RuntimeEnvironment{}, err
+		}
+		settings, err := serviceSettings(doc["modules"], name)
+		if err != nil {
+			return RuntimeEnvironment{}, err
+		}
+		if settings.Version != "" {
+			if version, err = domain.ParseVersion(settings.Version); err != nil {
+				return RuntimeEnvironment{}, err
+			}
 		}
 	}
 	install, err := s.installWithBinary(ctx, module, module.Runtime, version)

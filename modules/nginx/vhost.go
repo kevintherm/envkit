@@ -38,11 +38,16 @@ func vhosts(sites []domain.SiteBinding, port, tlsPort uint16) (string, bool, err
 			}
 			// The backend enforces its own upload limits.
 			config.WriteString("        client_max_body_size 0;\n")
-			for _, prefix := range binding.Dev.Routes() {
-				proxyLocation(&config, "= "+prefix, binding.Dev.BackendPort)
-				proxyLocation(&config, "^~ "+prefix+"/", binding.Dev.BackendPort)
+		}
+		for _, rule := range binding.Routes() {
+			if rule.Path == "/" {
+				proxyLocation(&config, "/", rule.Upstream)
+			} else {
+				proxyLocation(&config, "= "+rule.Path, rule.Upstream)
+				proxyLocation(&config, "^~ "+rule.Path+"/", rule.Upstream)
 			}
-			proxyLocation(&config, "/", binding.Dev.FrontendPort)
+		}
+		if binding.ProxiesAll() {
 			config.WriteString("    }\n")
 			continue
 		}

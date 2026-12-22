@@ -30,14 +30,27 @@ func (s Site) Validate() error {
 		}
 	}
 	if s.Dev != nil {
-		if s.WebServer() != "nginx" || !s.TLS || !strings.HasSuffix(s.Domain, ".test") || s.DocumentRoot != "" || s.PHP != "" {
-			return fmt.Errorf("development sites require a .test hostname and nginx HTTPS")
+		if !s.TLS || !strings.HasSuffix(s.Domain, ".test") || s.DocumentRoot != "" || s.PHP != "" || len(s.Proxy) > 0 {
+			return fmt.Errorf("development sites require a .test hostname and HTTPS")
 		}
 		if err := s.Dev.Validate(); err != nil {
 			return err
 		}
 	} else if !filepath.IsAbs(s.DocumentRoot) || strings.ContainsAny(s.DocumentRoot, "$\r\n\x00") {
 		return fmt.Errorf("invalid site document root %q", s.DocumentRoot)
+	}
+	if len(s.Proxy) > 32 {
+		return fmt.Errorf("at most 32 proxy rules are supported")
+	}
+	proxyPaths := map[string]bool{}
+	for _, rule := range s.Proxy {
+		if err := rule.Validate(); err != nil {
+			return err
+		}
+		if proxyPaths[rule.Path] {
+			return fmt.Errorf("duplicate proxy path %q", rule.Path)
+		}
+		proxyPaths[rule.Path] = true
 	}
 	if s.CA != "" && s.CA != CAEnvkit && s.CA != CAMkcert && s.CA != legacyCA {
 		return fmt.Errorf("site certificate authority must be %q or %q", CAEnvkit, CAMkcert)

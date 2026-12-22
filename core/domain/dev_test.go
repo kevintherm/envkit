@@ -9,9 +9,11 @@ func TestDevSiteValidation(t *testing.T) {
 		t.Fatalf("valid dev site rejected: %v", err)
 	}
 	cases := map[string]func(*Site, *DevProject){
-		"plain HTTP":        func(s *Site, _ *DevProject) { s.TLS = false },
-		"non-.test domain":  func(s *Site, _ *DevProject) { s.Domain = "app.local" },
-		"apache":            func(s *Site, _ *DevProject) { s.Server = "apache" },
+		"plain HTTP":       func(s *Site, _ *DevProject) { s.TLS = false },
+		"non-.test domain": func(s *Site, _ *DevProject) { s.Domain = "app.local" },
+		"extra proxy rule": func(s *Site, _ *DevProject) {
+			s.Proxy = []ProxyRule{{Path: "/custom", Upstream: "http://localhost:9000"}}
+		},
 		"document root":     func(s *Site, _ *DevProject) { s.DocumentRoot = "/srv" },
 		"PHP":               func(s *Site, _ *DevProject) { s.PHP = "8.3" },
 		"relative frontend": func(_ *Site, p *DevProject) { p.Frontend = "web" },

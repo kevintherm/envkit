@@ -25,8 +25,11 @@ import (
 	"github.com/kevintherm/envkit/infra/paths"
 	"github.com/kevintherm/envkit/infra/portprobe"
 	"github.com/kevintherm/envkit/infra/proc"
+	"github.com/kevintherm/envkit/infra/projectrun"
 	"github.com/kevintherm/envkit/infra/secret"
 	"github.com/kevintherm/envkit/infra/serviceio"
+	"github.com/kevintherm/envkit/infra/sitecheck"
+	"github.com/kevintherm/envkit/infra/startup"
 	"github.com/kevintherm/envkit/infra/sudo"
 	"github.com/kevintherm/envkit/modules/inventory"
 )
@@ -50,7 +53,8 @@ func Build() (usecase.Inventory, usecase.Services, usecase.Sites, cli.Admin) {
 	secrets := secret.Store{Paths: layout}
 	tunnel := usecase.Tunnel{Config: repo, API: cloudflare.Client{}, Secrets: secrets}
 	services := usecase.Services{
-		Registry: catalog.Registry, Discovery: catalog.Discovery, Processes: catalog.Processes,
+		Executable: executable,
+		Registry:   catalog.Registry, Discovery: catalog.Discovery, Processes: catalog.Processes,
 		Ports: portprobe.Probe{}, Config: repo, CA: authority, Files: serviceio.Files{Layout: layout},
 		Ready: serviceio.Readiness{}, Mkcert: mkcert.Issuer{Paths: layout},
 		Provisioners: map[string]boundary.Provisioner{"cloudflare-tunnel": tunnel},
@@ -62,11 +66,17 @@ func Build() (usecase.Inventory, usecase.Services, usecase.Sites, cli.Admin) {
 		FTP:     usecase.FTP{Config: repo, Host: ftpauth.Host{}},
 		Podman:  usecase.Podman{Inventory: catalog, Commands: command.Runner{}},
 		Secrets: secrets, NonInteractive: sudo.NonInteractive,
-		ServeStatic: func(ctx context.Context, cfg string) error { return httpserve.Run(ctx, layout, cfg) },
-		ServeDNS:    func(ctx context.Context, cfg string) error { return dnsserve.Run(ctx, layout, cfg) },
-		ServeFTP:    func(ctx context.Context, cfg string) error { return ftpserve.Run(ctx, layout, cfg) },
-		RunDev:      dev.Runner{Paths: layout}.Run,
-		DevWorker:   proc.Runner{Paths: layout}.ForegroundWorker,
+		ServeStatic:         func(ctx context.Context, cfg string) error { return httpserve.Run(ctx, layout, cfg) },
+		ServeDNS:            func(ctx context.Context, cfg string) error { return dnsserve.Run(ctx, layout, cfg) },
+		ServeFTP:            func(ctx context.Context, cfg string) error { return ftpserve.Run(ctx, layout, cfg) },
+		RunDev:              dev.Runner{Paths: layout}.Run,
+		RunProject:          projectrun.Runner{Paths: layout}.Run,
+		ReadFlyEnvWorkspace: flyenvdata.ReadWorkspace,
+		FollowLog:           (serviceio.Files{Layout: layout}).FollowLog,
+		CheckSite:           sitecheck.Run,
+		ConfigureBoot:       (startup.Systemd{Paths: layout, Executable: executable}).Configure,
+		WaitBootPort:        startup.WaitPort,
+		DevWorker:           proc.Runner{Paths: layout}.ForegroundWorker,
 	}
 	return catalog, services, sites, admin
 }

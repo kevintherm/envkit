@@ -12,4 +12,4 @@ Sources (2026-12-21): `legacy:src/render/components/StartupGroup/` (`Module.ts`,
 
 - A group item is `<module>@<version-or-major.minor>`. It's stored by version, not by binary path, so that upgrading a keg doesn't break the group.
 - See the [services guide](../services.md#group-a-stack) for envkit’s group workflow.
-- The project item type is deferred until RoadRunner (P3) lands.
+- 2026-12-22, `legacy:src/render/util/Storage.ts` and `legacy:src/render/components/LanguageProjects/Project.ts`. Startup groups and language projects share localForage, with groups wrapped in a `data` property and projects stored as arrays. See [the workspace import decision](../decisions/0017-workspace-migration.md).

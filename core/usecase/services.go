@@ -12,14 +12,15 @@ import (
 )
 
 type Services struct {
-	Registry  boundary.Registry
-	Discovery boundary.Discovery
-	Processes boundary.ProcessRunner
-	Ports     boundary.PortProbe
-	Config    boundary.ConfigRepo
-	Files     boundary.ServiceFiles
-	Ready     boundary.Readiness
-	CA        boundary.CertificateAuthority
+	Executable string
+	Registry   boundary.Registry
+	Discovery  boundary.Discovery
+	Processes  boundary.ProcessRunner
+	Ports      boundary.PortProbe
+	Config     boundary.ConfigRepo
+	Files      boundary.ServiceFiles
+	Ready      boundary.Readiness
+	CA         boundary.CertificateAuthority
 	// Mkcert issues certificates for sites that select the mkcert authority.
 	Mkcert boundary.ExternalIssuer
 	// Provisioners run before Plan for the named modules.
@@ -30,10 +31,10 @@ type Services struct {
 }
 
 func (s Services) Run(ctx context.Context, action string, targets []string, port uint16) ([]domain.ServiceResult, error) {
-	return s.runBatch(ctx, action, targets, port, false)
+	return s.runBatch(ctx, action, targets, port, false, false)
 }
 
-func (s Services) runBatch(ctx context.Context, action string, targets []string, port uint16, groupStart bool) ([]domain.ServiceResult, error) {
+func (s Services) runBatch(ctx context.Context, action string, targets []string, port uint16, groupStart, failFast bool) ([]domain.ServiceResult, error) {
 	results := make([]domain.ServiceResult, 0, len(targets))
 	var combined error
 	var skipReason string
@@ -50,7 +51,7 @@ func (s Services) runBatch(ctx context.Context, action string, targets []string,
 		case err != nil:
 			outcome = domain.Outcome{State: domain.Failed, Reason: err.Error()}
 			combined = errors.Join(combined, fmt.Errorf("%s %s: %w", action, target, err))
-			if groupStart {
+			if failFast {
 				skipReason = fmt.Sprintf("not started after %s failed", target)
 			}
 		}
@@ -60,6 +61,12 @@ func (s Services) runBatch(ctx context.Context, action string, targets []string,
 }
 
 func (s Services) run(ctx context.Context, action, target string, port uint16) (domain.InstanceID, error) {
+	if name, ok := strings.CutPrefix(target, domain.ProjectTarget); ok {
+		if port != 0 {
+			return "", fmt.Errorf("configure ports in the project profile")
+		}
+		return s.runProject(ctx, action, name)
+	}
 	name, rawVersion, explicit := strings.Cut(target, "@")
 	module, err := s.Registry.Lookup(name)
 	if err != nil {

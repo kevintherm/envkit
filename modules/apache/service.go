@@ -34,13 +34,24 @@ func plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 	for _, mod := range []string{"mpm_event", "unixd", "authz_core", "dir", "mime"} {
 		loadModule(&out, library, mod)
 	}
-	tls, php := false, false
+	tls, php, proxy, redirect := false, false, false, false
 	for _, site := range in.Sites {
 		tls = tls || site.TLS
 		php = php || site.PHP != ""
+		proxy = proxy || len(site.Routes()) != 0
+		redirect = redirect || site.Dev != nil && site.Dev.RedirectHTTPS
+	}
+	if php || proxy {
+		loadModule(&out, library, "proxy")
+	}
+	if proxy {
+		loadModule(&out, library, "proxy_http")
+		loadModule(&out, library, "headers")
+	}
+	if redirect {
+		loadModule(&out, library, "alias")
 	}
 	if php {
-		loadModule(&out, library, "proxy")
 		loadModule(&out, library, "proxy_fcgi")
 	}
 	if tls {
@@ -66,9 +77,6 @@ AddType application/json .json
     Require all denied
     AllowOverride None
 </Directory>
-<LocationMatch "(^|/)\.">
-    Require all denied
-</LocationMatch>
 `, paths.Server, paths.Run, paths.PID, in.Port, filepath.Join(paths.Server, "mime.types"))
 	if err := vhost(&out, domain.SiteBinding{Site: domain.Site{Domain: "localhost", DocumentRoot: paths.WWW}}, in.Port, false); err != nil {
 		return domain.ServicePlan{}, err

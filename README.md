@@ -17,4 +17,10 @@ envkit status
 
 If your shell can't find `envkit`, add `$HOME/.local/bin` to your PATH. Start with the [getting-started guide](https://kevintherm.github.io/envkit/getting-started/).
 
+## Common workflows
+
+- [Preview a FlyEnv migration](https://kevintherm.github.io/envkit/migration/) before importing sites, projects, or startup groups.
+- [Run project commands with pinned runtimes](https://kevintherm.github.io/envkit/projects/) and include them in startup groups.
+- [Serve a Vite and Go app](https://kevintherm.github.io/envkit/development/) with hot reload, local HTTPS, and optional Linux boot startup.
+
 The original FlyEnv TypeScript tree lives on the `legacy` branch. See [AGENTS.md](AGENTS.md) for development checks and repository conventions.

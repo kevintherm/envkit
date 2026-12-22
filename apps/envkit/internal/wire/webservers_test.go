@@ -26,7 +26,9 @@ func TestP2WebServers(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.RemoveAll(scratch)
-	t.Setenv("ENVKIT_HOME", filepath.Join(scratch, "state"))
+	home := filepath.Join(scratch, "state")
+	t.Setenv("ENVKIT_HOME", home)
+	linkTestArchives(t, home)
 	bin := filepath.Join(scratch, "envkit")
 	if out, err := exec.CommandContext(ctx, "go", "build", "-o", bin, "../../cmd/envkit").CombinedOutput(); err != nil {
 		t.Fatalf("build CLI: %v\n%s", err, out)
@@ -152,6 +154,18 @@ func TestP2WebServers(t *testing.T) {
 			t.Fatalf("stopped instance missing from status: %s", out)
 		}
 	})
+}
+
+func linkTestArchives(t *testing.T, home string) {
+	t.Helper()
+	if apps := os.Getenv("ENVKIT_TEST_ARCHIVES"); apps != "" {
+		if err := os.MkdirAll(home, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(apps, filepath.Join(home, "app")); err != nil {
+			t.Fatal(err)
+		}
+	}
 }
 
 func siteClient(t *testing.T, trust *x509.CertPool, host string) *http.Client {

@@ -55,6 +55,7 @@ group create|add|rm|list|up|down <name> | mcp serve [--http [--addr a]] | mcp to
 - Golden files: rendered configs are compared against `testdata/*.golden`, which are updated with `go test ./... -update`.
 - Integration tests are tagged `//go:build integration` and live in `infra` and `apps/envkit`. They use real binaries, a `t.TempDir()` as `ENVKIT_HOME` and free random ports. They skip when the binary is missing and print the reason.
 - [scripts/smoke.sh](../scripts/smoke.sh) verifies the CLI with a scratch home. Run the P1 stack smoke with `--p1`. It verifies nginx and PHP over HTTP and HTTPS and tears down the services. Run the additional web-server smoke with `--p2`. Run the runtime and RoadRunner smoke with `--p3`, the networking smoke with `--p4`, the mail, FTP and storage smoke with `--p5`, the podman and MCP smoke with `--p6`, and the FlyEnv data import smoke with `--data`. Each uses available binaries and reports skips individually.
+- Run `scripts/smoke.sh --compatibility` for managed projects and the reverse proxy matrix. To test with binaries already staged in a separate scratch home, set `ENVKIT_TEST_ARCHIVES` to that home's `app/` directory.
 
 ## Docs
 

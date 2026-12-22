@@ -4,23 +4,23 @@ description: Run Vite and a live-rebuilding Go backend behind one local HTTPS ho
 permalink: /development/
 ---
 
-`envkit dev` runs a Vite frontend and a Go backend together behind nginx HTTPS. Vite keeps hot reload, and envkit rebuilds and restarts the Go backend whenever a Go file changes.
+`envkit dev` runs a Vite frontend and a Go backend together behind HTTPS. Vite keeps hot reload, and envkit rebuilds and restarts the Go backend whenever a Go file changes.
 
 | Path | Goes to |
 |---|---|
 | `/api`, `/api/*`, and any `--backend-path` you add | the Go backend |
 | everything else, including the HMR WebSocket | `npm run dev` (Vite) |
 
-You need nginx, `go`, and `npm` on your `PATH`.
+Install nginx, Apache, Caddy, or FrankenPHP. Make `go` and `npm` available on your `PATH`.
 
 ## How a request flows
 
 1. The browser resolves `myapp.test` through envkit's block in `/etc/hosts`.
-2. nginx terminates HTTPS with envkit's local CA and picks the site by hostname.
+2. The configured web server terminates HTTPS with envkit's local CA and picks the site by hostname.
 3. Backend paths go to Go on `127.0.0.1:3001`. Everything else goes to Vite on `127.0.0.1:5173`.
 4. When a Go input changes, envkit builds a new binary. The old backend keeps serving until the build succeeds, then the new one replaces it.
 
-nginx doesn't cap request bodies for development sites, so the backend enforces its own upload limits.
+With nginx, the backend's own upload limits apply to development sites.
 
 ## 1. Prepare the project
 
@@ -48,13 +48,13 @@ From the directory that holds your frontend and backend folders:
 
 ```sh
 envkit dev init myapp.test --frontend web --backend api
-envkit hosts sync
-envkit restart nginx
+envkit site setup myapp.test --trust --restart
 ```
 
 | Flag | Default | Use it when |
 |---|---|---|
 | `--go-package` | `.` | the main package lives elsewhere, such as `./cmd/server` |
+| `--server` | `nginx` | you want `apache`, `caddy`, or `frankenphp` to serve the site |
 | `--frontend-port`, `--backend-port` | `5173`, `3001` | another development site already uses those ports |
 | `--backend-path` | none | Go also serves paths outside `/api` (repeatable) |
 | `--redirect-https` | off | you have [portless forwarding]({{ '/services/' | relative_url }}#run-multiple-nginx-sites-without-port-numbers) and want HTTP requests to open the HTTPS URL |
@@ -75,7 +75,7 @@ Each prefix matches the path itself and everything below it. `/storage` matches 
 
 ### Change a registered site
 
-Run `dev init` again with `--replace` and the full set of flags. Flags you leave out return to their defaults. Then restart nginx and any running `envkit dev`:
+Run `dev init` again with `--replace` and the full set of flags. Flags you leave out return to their defaults. Then restart the selected web server and any running `envkit dev`:
 
 ```sh
 envkit dev init myapp.test --replace --frontend web --backend api --backend-path /storage
@@ -88,51 +88,27 @@ envkit restart nginx
 envkit dev myapp.test
 ```
 
-Add any overrides from step 1 in front of the command. Open `https://myapp.test/`. If you haven't set up [portless nginx sites]({{ '/services/' | relative_url }}#run-multiple-nginx-sites-without-port-numbers), add nginx's HTTPS port to the URL.
+Add any overrides from step 1 in front of the command. Open `https://myapp.test/`. If you haven't set up [portless forwarding]({{ '/services/' | relative_url }}#run-multiple-nginx-sites-without-port-numbers), add the selected web server's HTTPS port to the URL.
 
 - Saving a `.go` file, `go.mod`, `go.sum`, or `.env` rebuilds and restarts the backend. envkit checks for changes every 400 ms.
 - If a build fails, envkit prints the compiler error and keeps the previous backend running until the next save.
 - Vite output and Go output share the terminal. Press Ctrl-C to stop Vite, the backend and their child processes.
 
-The command starts nginx if needed and leaves it running after you exit. If the hostname doesn't resolve to the address envkit manages, `envkit dev` prints a warning at startup. Run `envkit hosts sync` and reload the page.
+The command starts the web server if needed and leaves it running after you exit. If the hostname doesn't resolve to the address envkit manages, `envkit dev` prints a warning at startup. Run `envkit hosts sync` and reload the page.
 
 ## Start a development site at boot on Fedora
 
 Complete [Fedora certificate trust and loopback forwarding]({{ '/services/' | relative_url }}#trust-the-ca-on-fedora) before enabling a portless site at boot. Make sure the backend listens on loopback as described in [Prepare the project](#1-prepare-the-project). Use `--redirect-https` when registering the site if you want bare hostnames to open over HTTPS.
 
-Save this example as `~/.config/systemd/user/envkit-myapp.service`. Adjust the project directory, site name, and environment variables for your app. Make sure the user service can find `go` and `npm` on its `PATH`.
-
-```ini
-[Unit]
-Description=Local development site for myapp
-StartLimitIntervalSec=0
-
-[Service]
-WorkingDirectory=%h/Work/myapp
-Environment=VITE_API_URL=/api
-Environment=ALLOWED_ORIGINS=https://myapp.test
-ExecStartPre=/usr/bin/systemctl is-active --quiet firewalld.service
-ExecStartPre=/usr/bin/mysqladmin --no-defaults --connect-timeout=2 --protocol=TCP --host=127.0.0.1 --port=3306 --silent ping
-ExecStart=%h/.local/bin/envkit dev myapp.test
-Restart=on-failure
-RestartSec=10s
-KillMode=mixed
-TimeoutStopSec=20s
-
-[Install]
-WantedBy=default.target
-```
-
-This unit waits for firewalld and a local MySQL listener before launching the app. Remove or change the MySQL check based on the database your project uses. If MySQL is managed separately, the app retries until that instance is available.
+On Linux with systemd, enable the development site as a user service. Make sure the user service can find `go` and `npm` on its `PATH`. Put app-specific overrides such as `VITE_API_URL=/api` in an environment file if your app needs them.
 
 ```sh
-loginctl enable-linger "$USER"
-systemctl --user daemon-reload
-systemctl --user enable --now envkit-myapp.service
-journalctl --user -u envkit-myapp.service -f
+envkit boot enable myapp.test --linger --now --env-file ./dev.env \
+  --wait-firewalld --wait-port 3306
+journalctl --user -u envkit-site-myapp.test.service -f
 ```
 
-Lingering starts the user service manager at boot, even before sign-in. [systemd loginctl reference](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html).
+Use `--wait-firewalld` if the site depends on its port forwarding. Use `--wait-port` for an existing local dependency such as MySQL. The user service retries startup until the dependency accepts TCP connections. `--linger` starts the user manager at boot before sign-in. Disable the service with `envkit boot disable myapp.test --now`. [systemd loginctl reference](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html).
 
 ## Troubleshooting
 

@@ -11,9 +11,9 @@ const upgradeMap = `    map $http_upgrade $envkit_upgrade {
     }
 `
 
-func proxyLocation(config *strings.Builder, location string, port uint16) {
+func proxyLocation(config *strings.Builder, location, upstream string) {
 	fmt.Fprintf(config, `        location %s {
-            proxy_pass http://127.0.0.1:%d;
+            proxy_pass %s;
             proxy_http_version 1.1;
             proxy_set_header Host $http_host;
             proxy_set_header X-Forwarded-Proto $scheme;
@@ -21,5 +21,5 @@ func proxyLocation(config *strings.Builder, location string, port uint16) {
             proxy_set_header Upgrade $http_upgrade;
             proxy_set_header Connection $envkit_upgrade;
         }
-`, location, port)
+`, location, upstream)
 }

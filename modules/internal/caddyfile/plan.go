@@ -42,21 +42,21 @@ func Plan(in domain.ServiceInput, binary string, embedded bool) (domain.ServiceP
 		p.Files = append(p.Files, domain.ManagedFile{Path: ini, Data: []byte(data)})
 	}
 	out.WriteString("}\n")
-	if err := block(&out, fmt.Sprintf("http://:%d", in.Port), in.Paths.WWW, "", "", false); err != nil {
+	if err := block(&out, fmt.Sprintf("http://:%d", in.Port), domain.SiteBinding{Site: domain.Site{DocumentRoot: in.Paths.WWW}}, false, false); err != nil {
 		return domain.ServicePlan{}, err
 	}
 	for _, site := range in.Sites {
 		if err := site.Validate(); err != nil {
 			return domain.ServicePlan{}, err
 		}
-		chosenPHP := embedded || site.PHP != ""
+		chosenPHP := site.Dev == nil && (embedded || site.PHP != "")
 		if embedded && site.PHP != "" {
 			return domain.ServicePlan{}, fmt.Errorf("%s specifies an external PHP runtime for FrankenPHP", site.Domain)
 		}
 		if !embedded && chosenPHP && site.Socket == "" {
 			return domain.ServicePlan{}, fmt.Errorf("%s is missing a PHP-FPM socket", site.Domain)
 		}
-		if err := block(&out, addresses("http", site, in.Port), site.DocumentRoot, site.Socket, "", chosenPHP); err != nil {
+		if err := block(&out, addresses("http", site, in.Port), site, chosenPHP, false); err != nil {
 			return domain.ServicePlan{}, err
 		}
 		if site.TLS {
@@ -64,7 +64,7 @@ func Plan(in domain.ServiceInput, binary string, embedded bool) (domain.ServiceP
 				return domain.ServicePlan{}, fmt.Errorf("invalid TLS configuration for %s", site.Domain)
 			}
 			p.ExtraPorts = []domain.PortSpec{loopback(in.TLSPort)}
-			if err := block(&out, addresses("https", site, in.TLSPort), site.DocumentRoot, site.Socket, site.PEM, chosenPHP); err != nil {
+			if err := block(&out, addresses("https", site, in.TLSPort), site, chosenPHP, true); err != nil {
 				return domain.ServicePlan{}, err
 			}
 		}
@@ -73,16 +73,44 @@ func Plan(in domain.ServiceInput, binary string, embedded bool) (domain.ServiceP
 	return p, nil
 }
 
-func block(out *strings.Builder, labels, root, socket, cert string, php bool) error {
+func block(out *strings.Builder, labels string, site domain.SiteBinding, php, tls bool) error {
+	root, socket, cert := site.DocumentRoot, site.Socket, site.PEM
 	for _, path := range []string{root, socket, cert} {
 		if err := validatePath(path); err != nil {
 			return err
 		}
 	}
-	fmt.Fprintf(out, "%s {\n\tbind 127.0.0.1\n\troot * %s\n", labels, strconv.Quote(root))
-	if cert != "" {
+	fmt.Fprintf(out, "%s {\n\tbind 127.0.0.1\n", labels)
+	if tls {
 		fmt.Fprintf(out, "\ttls %[1]s %[1]s\n", strconv.Quote(cert))
 	}
+	if !tls && site.Dev != nil && site.Dev.RedirectHTTPS {
+		fmt.Fprintf(out, "\tredir https://%s{uri} 308\n}\n", site.Domain)
+		return nil
+	}
+	routes := site.Routes()
+	if len(routes) != 0 {
+		out.WriteString("\troute {\n")
+		for i, rule := range routes {
+			if rule.Path == "/" {
+				fmt.Fprintf(out, "\t\treverse_proxy %s\n", rule.Upstream)
+			} else {
+				fmt.Fprintf(out, "\t\t@proxy%[1]d path %[2]s %[2]s/*\n\t\treverse_proxy @proxy%[1]d %[3]s\n", i, rule.Path, rule.Upstream)
+			}
+		}
+		if !site.ProxiesAll() {
+			defaults(out, root, socket, php)
+		}
+		out.WriteString("\t}\n")
+	} else {
+		defaults(out, root, socket, php)
+	}
+	out.WriteString("}\n")
+	return nil
+}
+
+func defaults(out *strings.Builder, root, socket string, php bool) {
+	fmt.Fprintf(out, "\troot * %s\n", strconv.Quote(root))
 	out.WriteString("\t@private path_regexp private `(^|/)\\.`\n\trespond @private 404\n")
 	if php {
 		out.WriteString("\t@phpSource {\n\t\tpath_regexp source `(?i)\\.(php|phtml|phar)(?:/|$)`\n\t\tnot path_regexp canonical `\\.php(?:/|$)`\n\t}\n\trespond @phpSource 404\n")
@@ -95,8 +123,6 @@ func block(out *strings.Builder, labels, root, socket, cert string, php bool) er
 	default:
 		out.WriteString("\t@php path_regexp php `(?i)\\.(php|phtml|phar)(?:/|$)`\n\trespond @php 404\n\tfile_server\n")
 	}
-	out.WriteString("}\n")
-	return nil
 }
 
 func addresses(scheme string, site domain.SiteBinding, port uint16) string {

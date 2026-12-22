@@ -37,5 +37,5 @@ func Registry(executable string) boundary.Registry {
 		{Name: "frankenphp", NestedApps: true, Service: frankenphp.Service(), Kind: "service", Phase: 2, Formula: "frankenphp", Catalog: "frankenphp",
 			Bins: map[string][]string{"frankenphp": {"bin/frankenphp", "frankenphp"}}},
 		{Name: "http-serve", Service: httpserve.Service(), Kind: "service", Phase: 2, Builtin: executable},
-	}, slices.Concat(runtimes(), network(executable), storage(executable), containers())...))
+	}, slices.Concat(runtimes(), network(executable), storage(executable), containers(), extended())...))
 }

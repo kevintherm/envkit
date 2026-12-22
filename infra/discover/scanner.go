@@ -84,6 +84,9 @@ func (s Scanner) Installed(ctx context.Context, m boundary.Module) ([]domain.Ins
 	if err := scanRuntimeRoots(ctx, m.Name, add); err != nil {
 		return found, err
 	}
+	if err := scanSystemPackage(ctx, m, add); err != nil {
+		return found, err
+	}
 	if m.Name == "apache" {
 		if err := scanSystemApache(ctx, add); err != nil {
 			return found, err

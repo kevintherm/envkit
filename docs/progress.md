@@ -113,9 +113,12 @@ The [P6 smoke test](../scripts/smoke.sh) runs both items.
 
 The install verification used scratch homes. The race integration suite skipped modules without binaries at discovery time. Podman had no installed client and Pure-FTPd required cached sudo credentials. A second pass used catalog-installed binaries for the remaining smoke tests.
 
-## Deferred roadmap
+## FlyEnv workflow coverage
 
 | Item | Status | Notes |
 |---|---|---|
-| General per-site reverse proxy rules | todo | 2026-12-21, deferred. Let sites route selected paths to upstream URLs on nginx, Apache, Caddy, and FrankenPHP, with WebSocket support. |
-| `envkit dev` on Apache, Caddy, and FrankenPHP | todo | 2026-12-21, deferred. Support choosing a web server while preserving local HTTPS, Vite hot reload, and Go rebuilds. |
+| Workspace migration preview and import | done | 2026-12-22, fixture verified read-only preview, ordered group and version import, and safe rejection of shell operators. The desktop project and group records are supplied as an explicit export. |
+| Project runtime profiles and managed commands | done | 2026-12-22, real Python served a scratch project from a group, with verified profile environment, status, log output, and shutdown. |
+| Site setup, diagnostics, and boot startup | done | 2026-12-22, a scratch Fedora user unit served a real Vite and Go site over Caddy HTTPS and was disabled afterward. System CA installation passed in an Ubuntu container. Full machine reboot was outside this verification. |
+| General per-site proxy rules and development server selection | done | 2026-12-22, real nginx, Apache, Caddy, and FrankenPHP passed TLS, proxy path and query preservation, static fallback, and WebSocket upgrade tests. |
+| Python, MariaDB, and MongoDB | done | 2026-12-22, Python discovery and MongoDB startup and shutdown passed on Fedora 44. Python discovery and MariaDB startup, SQL query and shutdown passed in Debian 12 and Ubuntu 24.04 containers. |

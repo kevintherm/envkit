@@ -13,15 +13,27 @@ import (
 func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command {
 	root := &cobra.Command{Use: "site", Short: "Manage virtual hosts"}
 	var php, server, authority string
-	var tls bool
+	var tls, replace bool
 	var aliases []string
+	var proxies []string
 	add := &cobra.Command{
 		Use: "add <domain> <document-root>", Args: arguments(2, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			for i := range aliases {
 				aliases[i] = strings.ToLower(aliases[i])
 			}
-			return sites.Add(cmd.Context(), domain.Site{Domain: strings.ToLower(args[0]), DocumentRoot: args[1], Aliases: aliases, Server: server, PHP: domain.Version(php), TLS: tls, CA: authority})
+			site := domain.Site{Domain: strings.ToLower(args[0]), DocumentRoot: args[1], Aliases: aliases, Server: server, PHP: domain.Version(php), TLS: tls, CA: authority}
+			for _, value := range proxies {
+				path, upstream, ok := strings.Cut(value, "=")
+				if !ok {
+					return usageError{fmt.Errorf("proxy rules use <path>=<upstream>")}
+				}
+				site.Proxy = append(site.Proxy, domain.ProxyRule{Path: domain.NormalizeBackendPath(path), Upstream: strings.TrimSuffix(upstream, "/")})
+			}
+			if replace {
+				return sites.ReplaceSite(cmd.Context(), site)
+			}
+			return sites.Add(cmd.Context(), site)
 		},
 	}
 	add.Flags().StringVar(&server, "server", "", "Web server for the site (default nginx)")
@@ -29,6 +41,8 @@ func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command 
 	add.Flags().BoolVar(&tls, "tls", false, "Enable HTTPS with the local CA")
 	add.Flags().StringVar(&authority, "ca", "", "Certificate authority for --tls: envkit (default) or mkcert")
 	add.Flags().StringSliceVar(&aliases, "alias", nil, "Additional hostnames")
+	add.Flags().StringArrayVar(&proxies, "proxy", nil, "Map a path prefix to an HTTP origin (repeatable)")
+	add.Flags().BoolVar(&replace, "replace", false, "Replace an existing static or PHP site")
 	var jsonList bool
 	list := &cobra.Command{Use: "list", Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
 		rows, err := sites.List(cmd.Context())

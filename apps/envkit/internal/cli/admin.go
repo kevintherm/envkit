@@ -13,19 +13,25 @@ import (
 )
 
 type Admin struct {
-	CA          boundary.CertificateAuthority
-	Trust       func(context.Context) error
-	SyncHosts   func(context.Context, []domain.HostEntry) error
-	ServeStatic func(context.Context, string) error
-	ApplyHosts  func(context.Context, io.Reader) error
-	ServeDNS    func(context.Context, string) error
-	ServeFTP    func(context.Context, string) error
-	RunDev      func(context.Context, domain.Site, io.Writer) error
-	DevWorker   func(context.Context, string, string, []string) error
-	Tunnel      usecase.Tunnel
-	FTP         usecase.FTP
-	Podman      usecase.Podman
-	Secrets     boundary.SecretStore
+	CA                  boundary.CertificateAuthority
+	Trust               func(context.Context) error
+	SyncHosts           func(context.Context, []domain.HostEntry) error
+	ServeStatic         func(context.Context, string) error
+	ApplyHosts          func(context.Context, io.Reader) error
+	ServeDNS            func(context.Context, string) error
+	ServeFTP            func(context.Context, string) error
+	RunDev              func(context.Context, domain.Site, io.Writer) error
+	RunProject          func(context.Context, domain.Project, []usecase.RuntimeEnvironment, bool, io.Writer) error
+	ReadFlyEnvWorkspace func(context.Context, string) (domain.FlyEnvWorkspace, error)
+	FollowLog           func(context.Context, domain.InstanceID, int, io.Writer) error
+	CheckSite           func(context.Context, domain.SiteCheck) []domain.Check
+	ConfigureBoot       func(context.Context, string, domain.BootOptions, io.Writer) error
+	WaitBootPort        func(context.Context, uint16) error
+	DevWorker           func(context.Context, string, string, []string) error
+	Tunnel              usecase.Tunnel
+	FTP                 usecase.FTP
+	Podman              usecase.Podman
+	Secrets             boundary.SecretStore
 	// NonInteractive marks a context whose privileged steps must not prompt.
 	NonInteractive func(context.Context) context.Context
 }

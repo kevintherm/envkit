@@ -47,6 +47,9 @@ Use the module name exactly as shown. The install paths below are typical on mac
 | `minio` | Object storage | Archive | 9000 API, 9001 console |
 | `rustfs` | Object storage | Archive | 9100 API, 9101 console |
 | `podman` | Container management | Homebrew | — |
+| `python` | Runtime | Homebrew, pyenv, or distribution package | — |
+| `mariadb` | Database | Homebrew, archive, or distribution package | 3307 TCP and a Unix socket |
+| `mongodb` | Database | MongoDB Homebrew tap, archive, or distribution package | 27018 TCP |
 
 The table shows envkit-managed defaults. HTTPS ports are used for TLS-enabled sites. A dash means envkit doesn't start a listener for that module. To check the configured port on your machine, run `envkit config get <module>.ports.main`.
 
@@ -73,3 +76,7 @@ envkit versions redis
 ```
 
 Use Homebrew for a supported formula when an appropriate archive is unavailable. This option uses Homebrew's shared Cellar and accepts the version Homebrew offers. Check the package details with `brew info` before installing it. See [the installer decision](https://github.com/kevintherm/envkit/blob/main/docs/decisions/0013-module-install.md) for handling of linking, dependencies, and existing installations.
+
+### MariaDB and MongoDB
+
+Envkit starts databases from its own data directories and binds their TCP listeners to loopback. A fresh MariaDB initialization uses local Unix-socket authentication. Connect with the `mariadb` client over the socket in your envkit run directory. The MongoDB module starts a standalone local development server, using the `mongod` binary from the MongoDB Community package.

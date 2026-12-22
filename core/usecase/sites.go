@@ -46,6 +46,13 @@ func (s Sites) Add(ctx context.Context, site domain.Site) error {
 	return s.put(ctx, site, false)
 }
 
+func (s Sites) ReplaceSite(ctx context.Context, site domain.Site) error {
+	if site.Dev != nil {
+		return fmt.Errorf("use dev init to update a development site")
+	}
+	return s.put(ctx, site, true)
+}
+
 // ReplaceDevelopment updates a registered development site in one config write.
 func (s Sites) ReplaceDevelopment(ctx context.Context, site domain.Site) error {
 	if site.Dev == nil {
@@ -72,8 +79,11 @@ func (s Sites) put(ctx context.Context, site domain.Site, replace bool) error {
 		proposed := siteNames(site)
 		if replace {
 			var current domain.Site
-			if err := json.Unmarshal(sites[site.Domain], &current); err != nil || current.Dev == nil {
-				return fmt.Errorf("unknown development site %q", site.Domain)
+			if err := json.Unmarshal(sites[site.Domain], &current); err != nil || (current.Dev == nil) != (site.Dev == nil) {
+				if site.Dev != nil {
+					return fmt.Errorf("unknown development site %q", site.Domain)
+				}
+				return fmt.Errorf("unknown static or PHP site %q", site.Domain)
 			}
 		}
 		for name, value := range sites {
@@ -110,16 +120,24 @@ func siteNames(site domain.Site) []string {
 }
 
 func (s Sites) Development(ctx context.Context, name string) (domain.Site, error) {
+	site, err := s.Find(ctx, name)
+	if err == nil && site.Dev == nil {
+		return domain.Site{}, fmt.Errorf("%s is not a development site", name)
+	}
+	return site, err
+}
+
+func (s Sites) Find(ctx context.Context, name string) (domain.Site, error) {
 	sites, err := s.List(ctx)
 	if err != nil {
 		return domain.Site{}, err
 	}
 	for _, site := range sites {
-		if site.Domain == name && site.Dev != nil {
+		if slices.Contains(siteNames(site), name) {
 			return site, nil
 		}
 	}
-	return domain.Site{}, fmt.Errorf("unknown development site %q (see envkit dev init --help)", name)
+	return domain.Site{}, fmt.Errorf("unknown site %q", name)
 }
 
 func (s Sites) Remove(ctx context.Context, name string) error {
