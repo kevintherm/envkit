@@ -1,10 +1,8 @@
 package cli
 
 import (
-	"fmt"
 	"strings"
 
-	"github.com/kevintherm/envkit/core/domain"
 	"github.com/kevintherm/envkit/core/usecase"
 	"github.com/spf13/cobra"
 )
@@ -17,8 +15,8 @@ func siteSetup(sites usecase.Sites, services usecase.Services, admin Admin) *cob
 		if err != nil {
 			return err
 		}
-		if trust && (!site.TLS || site.CA == domain.CAMkcert) {
-			return fmt.Errorf("--trust applies to TLS sites that use the envkit CA; use mkcert -install for mkcert sites")
+		if err := validateSiteTrust(site, trust); err != nil {
+			return err
 		}
 		entries, err := sites.HostEntries(ctx)
 		if err != nil {

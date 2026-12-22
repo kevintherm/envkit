@@ -13,6 +13,10 @@ type ProcessRunner interface {
 	Stop(context.Context, domain.InstanceID, domain.Signal) error
 }
 
+type ProcessReloader interface {
+	Reload(context.Context, domain.InstanceID) error
+}
+
 type PortProbe interface {
 	Check(context.Context, domain.PortSpec) error
 }

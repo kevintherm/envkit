@@ -20,24 +20,47 @@ Use `envkit doctor --module redis` to check discovery and its main port. Use `en
 
 ## Serve a local site
 
-With nginx installed, create a document root and add a virtual host:
+With nginx installed, create a document root and bring up a site:
 
 ```sh
 mkdir -p public
 printf '<h1>It works</h1>\n' > public/index.html
-envkit site add demo.test "$PWD/public"
-envkit start nginx --port 18080
-curl -H 'Host: demo.test' http://127.0.0.1:18080/
-envkit stop nginx
+envkit site add demo.test ./public --start
+envkit site up demo.test
 ```
 
-From a browser, run `envkit hosts sync` to map `demo.test` to loopback, then open your local URL while nginx is running. Updating the system hosts file can require administrator access.
+Run `site add` once and `site up` whenever the site needs starting. Envkit starts any missing dependencies, applies the web configuration, and syncs its hosts file block. The hosts update asks for administrator access when the block needs to change. Use `--no-hosts` when you manage name resolution yourself.
 
-To create a TLS site, pass `--tls` when adding it. You can trust the envkit CA on macOS with `envkit ca trust`, or use the PEM path printed by `envkit ca init` for a specific client. For PHP projects, add the site with a PHP major.minor selector such as `--php 8.3` and start the matching PHP-FPM service.
+If a dependency fails, Envkit leaves services that already started running and stops before applying the web configuration. Fix the error and rerun `site up`. Nginx reloads without replacing its master process. The other supported web servers restart when their generated configuration changes. [Implementation](https://github.com/kevintherm/envkit/blob/main/core/usecase/site_up.go)
+
+### PHP and shared services
+
+Install or discover nginx, MySQL, and the matching PHP-FPM version first. Use a development hostname under your own domain if you want a local `.com` name:
+
+```sh
+envkit site add legacy.dev.example.com ./public --php 7.4 --with mysql --tls --start --trust
+envkit site up legacy.dev.example.com
+```
+
+For a PHP 8.3 project with Redis, run the same workflow from its project directory:
+
+```sh
+envkit site add modern.test ./public --php 8.3 --with mysql,redis --tls --start
+envkit site up modern.test
+npm run dev
+```
+
+The site chooses its own PHP-FPM version, so both sites can share nginx while using different PHP versions. The additional services are shared, so both can use the same MySQL process. Configure the app's database and Redis connection in the app itself. If you already run MySQL independently, leave it out of `--with`. Check whether your platform has PHP 7.4 and the extensions your app needs before using the legacy example.
+
+Use [the Vite guide]({{ '/development/' | relative_url }}#run-app-commands-yourself) if the PHP site needs to load Vite's development assets over HTTPS.
+
+### Trust the local CA
+
+Pass `--trust` on the first TLS site to install the envkit CA into system trust with administrator approval. Later sites using that CA reuse the trust. To trust an existing site's CA, run `envkit site up <site> --trust`. For a single client, use the public PEM path printed by `envkit ca init`. Envkit supports system trust on macOS, Fedora, and Linux distributions with Debian-style certificate stores.
 
 ### Trust the CA on Fedora
 
-Use `envkit ca trust` to install the public CA from your current `ENVKIT_HOME` into Fedora's system trust store. The same command supports Debian-style certificate stores. [Fedora shared certificates](https://fedoraproject.org/wiki/Features/SharedSystemCertificates:Testing#How_to_add_a_systemwide_CA).
+Fedora uses its [shared certificate store](https://fedoraproject.org/wiki/Features/SharedSystemCertificates:Testing#How_to_add_a_systemwide_CA). The standalone `envkit ca trust` command works before a site is registered.
 
 ```sh
 envkit site setup demo.test --trust --restart
@@ -53,7 +76,7 @@ envkit site add demo.test "$PWD/public" --server caddy --tls \
   --proxy /api=http://127.0.0.1:3001
 ```
 
-You can repeat `--proxy` on nginx, Apache, Caddy, or FrankenPHP. Each rule maps a path segment and everything under it to an HTTP origin and preserves the request path and query. The longest matching rule wins. The root handles requests that match no proxy rule. Apache WebSocket proxying uses Apache 2.4.47 or newer. To update the rules, pass the site's full configuration again with `site add --replace` and restart its web server.
+You can repeat `--proxy` on nginx, Apache, Caddy, or FrankenPHP. Each rule maps a path segment and everything under it to an HTTP origin and preserves the request path and query. The longest matching rule wins. The root handles requests that match no proxy rule. Apache WebSocket proxying uses Apache 2.4.47 or newer. To update the rules and bring them up immediately, pass the site's full configuration again with `site add --replace --start`.
 
 ## Run multiple nginx sites without port numbers
 
@@ -63,15 +86,13 @@ Set up a local forward from ports 80 and 443 on a dedicated loopback address to 
 envkit config set nginx.hosts-address 127.0.0.2
 ```
 
-For each site, register its document root, sync the hostnames, and restart nginx to load the virtual host. This example uses a Laravel project's `public` directory and expects PHP-FPM 8.3 to be running.
+After forwarding is configured, register and start each site as usual:
 
 ```sh
-envkit site add another.test "$PWD/public" --php 8.3 --tls
-envkit hosts sync
-envkit restart nginx
+envkit site add another.test ./public --php 8.3 --tls --start
 ```
 
-Open `https://another.test/` after trusting the local CA. For a static site, omit `--php` and point to the directory containing `index.html`. nginx selects the site by hostname, so its sites and aliases can share the forwarding address. Sites on other web servers keep their own configured addresses.
+Open `https://another.test/` after trusting the local CA. Without forwarding, use the configured HTTPS port at the default loopback address. Nginx selects the site by hostname, so its sites and aliases can share one forwarding address. Sites on other web servers keep their own configured addresses.
 
 To run a Vite frontend and a live-rebuilding Go backend at one of these hostnames, see [Develop a Vite and Go app]({{ '/development/' | relative_url }}).
 

@@ -1,6 +1,7 @@
 package nginx
 
 import (
+	"crypto/sha256"
 	"fmt"
 	"path/filepath"
 	"strconv"
@@ -33,8 +34,9 @@ func Plan(in domain.ServiceInput) (domain.ServicePlan, error) {
 		Port:        domain.PortSpec{Network: "tcp4", Host: "127.0.0.1", Port: in.Port},
 		Dirs:        []string{p.Server, p.WWW, temp},
 		NativeFiles: []string{pid},
-		Socket:      socket, ReadyPath: "/ready",
+		Socket:      socket,
 	}
+	plan.ReloadCheck = &domain.Command{Bin: plan.Process.Bin, Args: append([]string{"-t"}, plan.Process.Args...)}
 	paths := []string{p.Server, p.WWW, temp, pid, socket}
 	for _, path := range paths {
 		if strings.ContainsAny(path, "$\r\n\x00") {
@@ -64,6 +66,7 @@ http {
     server {
         listen %s;
         location = /ready { return 200; }
+        location = /ready/$ENVKIT_CONFIG { return 200; }
         location / { return 404; }
     }
     server {
@@ -79,6 +82,8 @@ http {
 `, domain.ManagedHeader, q(pid), mimeTypes, upgradeMap, q(filepath.Join(temp, "client")), q(filepath.Join(temp, "proxy")),
 		q(filepath.Join(temp, "fastcgi")), q(filepath.Join(temp, "uwsgi")), q(filepath.Join(temp, "scgi")), q("unix:"+socket),
 		in.Port, q(p.WWW), sites)
-	plan.Files = []domain.ManagedFile{{Path: config, Data: []byte(data)}}
+	generation := fmt.Sprintf("%x", sha256.Sum256([]byte(data)))
+	plan.ReadyPath = "/ready/" + generation
+	plan.Files = []domain.ManagedFile{{Path: config, Data: []byte(strings.Replace(data, "$ENVKIT_CONFIG", generation, 1))}}
 	return plan, nil
 }

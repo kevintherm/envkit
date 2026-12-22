@@ -37,6 +37,7 @@ type Site struct {
 	CA           string      `json:"ca,omitempty"`
 	Dev          *DevProject `json:"dev,omitempty"`
 	Proxy        []ProxyRule `json:"proxy,omitempty"`
+	Services     []string    `json:"services,omitempty"`
 }
 
 type Group struct {

@@ -16,6 +16,18 @@ import (
 )
 
 func Sync(ctx context.Context, entries []domain.HostEntry) error {
+	path, err := paths.ResolveSystemHosts()
+	if err != nil {
+		return err
+	}
+	old, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	updated, err := replace(string(old), entries)
+	if err != nil || updated == string(old) {
+		return err
+	}
 	self, err := os.Executable()
 	if err != nil {
 		return err

@@ -62,18 +62,8 @@ func (s Sites) ReplaceDevelopment(ctx context.Context, site domain.Site) error {
 }
 
 func (s Sites) put(ctx context.Context, site domain.Site, replace bool) error {
-	if err := site.Validate(); err != nil {
+	if err := s.validateSite(site); err != nil {
 		return err
-	}
-	server, err := s.Registry.Lookup(site.WebServer())
-	if err != nil {
-		return err
-	}
-	if server.Service == nil || server.Service.TLSPort == 0 {
-		return fmt.Errorf("%s does not support virtual hosts", server.Name)
-	}
-	if server.Service.EmbeddedPHP && site.PHP != "" {
-		return fmt.Errorf("%s uses its bundled PHP runtime; omit --php", server.Name)
 	}
 	return updateField(ctx, s.Config, "sites", func(sites map[string]json.RawMessage) error {
 		proposed := siteNames(site)
@@ -113,6 +103,23 @@ func (s Sites) put(ctx context.Context, site domain.Site, replace bool) error {
 		}
 		return err
 	})
+}
+
+func (s Sites) validateSite(site domain.Site) error {
+	if err := site.Validate(); err != nil {
+		return err
+	}
+	server, err := s.Registry.Lookup(site.WebServer())
+	if err != nil {
+		return err
+	}
+	if server.Service == nil || server.Service.TLSPort == 0 {
+		return fmt.Errorf("%s does not support virtual hosts", server.Name)
+	}
+	if server.Service.EmbeddedPHP && site.PHP != "" {
+		return fmt.Errorf("%s uses its bundled PHP runtime; omit --php", server.Name)
+	}
+	return s.validateSiteServices(site.Services)
 }
 
 func siteNames(site domain.Site) []string {

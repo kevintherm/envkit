@@ -6,7 +6,7 @@ permalink: /development/
 
 `envkit dev` runs a Vite frontend and a Go backend together behind HTTPS. Vite keeps hot reload, and envkit rebuilds and restarts the Go backend whenever a Go file changes.
 
-Use a [project profile]({{ '/projects/' | relative_url }}) when envkit should run your own command. When you run the app yourself, use [site proxy rules]({{ '/services/' | relative_url }}#route-a-path-to-another-local-service) for its hostname, HTTPS, and routes.
+Use a [project profile]({{ '/projects/' | relative_url }}) when envkit should run your own command. When you run your app yourself, you can [add HTTPS and routes](#run-app-commands-yourself) separately.
 
 | Path | Goes to |
 |---|---|
@@ -14,6 +14,26 @@ Use a [project profile]({{ '/projects/' | relative_url }}) when envkit should ru
 | everything else, including the HMR WebSocket | `npm run dev` (Vite) |
 
 Install nginx, Apache, Caddy, or FrankenPHP. Make `go` and `npm` available on your `PATH`.
+
+## Run app commands yourself
+
+Start React with `npm run dev` and start Go with Air, `go run`, or a built binary. Open the URL Vite prints if localhost is enough. If you want a hostname and HTTPS, add a site once:
+
+```sh
+envkit site add app.test . --tls --start \
+  --proxy /=http://127.0.0.1:5173 \
+  --proxy /api=http://127.0.0.1:3001
+```
+
+Run `envkit site up app.test` whenever the proxy needs starting. Allow `app.test` in Vite's host settings, use relative `/api` URLs in React, and keep the same listening addresses when you switch Go commands. Follow [the site guide]({{ '/services/' | relative_url }}#trust-the-local-ca) for first-time certificate trust and portless HTTPS.
+
+For a PHP HTTPS site using Vite, give the Vite development server its own HTTPS origin so PHP continues to handle the app's routes:
+
+```sh
+envkit site add vite.modern.test . --tls --start --proxy /=http://127.0.0.1:5173
+```
+
+Bind Vite to loopback on a fixed port, allow the Vite hostname, and configure the app's Vite integration to advertise that HTTPS origin for its development assets. Allow the PHP site's origin in Vite's CORS settings when it loads assets across origins, and use the Vite hostname for the hot-reload WebSocket. Include the configured HTTPS port in both origins when using port numbers. [Vite server options](https://vite.dev/config/server-options)
 
 ## How a request flows
 

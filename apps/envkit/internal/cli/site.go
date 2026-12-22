@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 
 	"github.com/kevintherm/envkit/core/domain"
@@ -10,19 +11,39 @@ import (
 	"github.com/spf13/cobra"
 )
 
-func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command {
+func siteCommand(sites usecase.Sites, services usecase.Services, admin Admin) *cobra.Command {
 	root := &cobra.Command{Use: "site", Short: "Manage virtual hosts"}
 	var php, server, authority string
-	var tls, replace bool
+	var tls, replace, start bool
 	var aliases []string
 	var proxies []string
+	var dependencies []string
+	var startup siteUpOptions
 	add := &cobra.Command{
 		Use: "add <domain> <document-root>", Args: arguments(2, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			for i := range aliases {
 				aliases[i] = strings.ToLower(aliases[i])
 			}
-			site := domain.Site{Domain: strings.ToLower(args[0]), DocumentRoot: args[1], Aliases: aliases, Server: server, PHP: domain.Version(php), TLS: tls, CA: authority}
+			if !start && (startup.trust || startup.noHosts) {
+				return usageError{fmt.Errorf("--trust and --no-hosts require --start")}
+			}
+			if args[1] == "" {
+				return usageError{fmt.Errorf("the document root cannot be empty")}
+			}
+			documentRoot := args[1]
+			var err error
+			if !filepath.IsAbs(documentRoot) {
+				documentRoot, err = filepath.Abs(documentRoot)
+				if err != nil {
+					return err
+				}
+			}
+			site := domain.Site{Domain: strings.ToLower(args[0]), DocumentRoot: documentRoot, Aliases: aliases,
+				Server: server, PHP: domain.Version(php), TLS: tls, CA: authority, Services: dependencies}
+			if err := validateSiteTrust(site, startup.trust); err != nil {
+				return usageError{err}
+			}
 			for _, value := range proxies {
 				path, upstream, ok := strings.Cut(value, "=")
 				if !ok {
@@ -31,9 +52,17 @@ func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command 
 				site.Proxy = append(site.Proxy, domain.ProxyRule{Path: domain.NormalizeBackendPath(path), Upstream: strings.TrimSuffix(upstream, "/")})
 			}
 			if replace {
-				return sites.ReplaceSite(cmd.Context(), site)
+				err = sites.ReplaceSite(cmd.Context(), site)
+			} else {
+				err = sites.Add(cmd.Context(), site)
 			}
-			return sites.Add(cmd.Context(), site)
+			if err != nil || !start {
+				return err
+			}
+			if err := startup.run(cmd, sites, services, admin, site); err != nil {
+				return fmt.Errorf("saved %s; retry with envkit site up %s%s: %w", site.Domain, site.Domain, startup.retryFlags(), err)
+			}
+			return nil
 		},
 	}
 	add.Flags().StringVar(&server, "server", "", "Web server for the site (default nginx)")
@@ -43,6 +72,9 @@ func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command 
 	add.Flags().StringSliceVar(&aliases, "alias", nil, "Additional hostnames")
 	add.Flags().StringArrayVar(&proxies, "proxy", nil, "Map a path prefix to an HTTP origin (repeatable)")
 	add.Flags().BoolVar(&replace, "replace", false, "Replace an existing static or PHP site")
+	add.Flags().StringSliceVar(&dependencies, "with", nil, "Start these services before PHP and the web server")
+	add.Flags().BoolVar(&start, "start", false, "Bring up the saved site immediately")
+	startup.flags(add)
 	var jsonList bool
 	list := &cobra.Command{Use: "list", Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
 		rows, err := sites.List(cmd.Context())
@@ -85,6 +117,6 @@ func siteCommand(sites usecase.Sites, services usecase.Services) *cobra.Command 
 		return serviceResults(cmd, results, err, jsonImport)
 	}}
 	imp.Flags().BoolVar(&jsonImport, "json", false, "Print JSON")
-	root.AddCommand(add, list, rm, imp)
+	root.AddCommand(add, list, rm, imp, siteUp(sites, services, admin), siteSetup(sites, services, admin))
 	return root
 }

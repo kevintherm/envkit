@@ -34,7 +34,7 @@ func (s Services) Run(ctx context.Context, action string, targets []string, port
 	return s.runBatch(ctx, action, targets, port, false, false)
 }
 
-func (s Services) runBatch(ctx context.Context, action string, targets []string, port uint16, groupStart, failFast bool) ([]domain.ServiceResult, error) {
+func (s Services) runBatch(ctx context.Context, action string, targets []string, port uint16, skipRunning, failFast bool) ([]domain.ServiceResult, error) {
 	results := make([]domain.ServiceResult, 0, len(targets))
 	var combined error
 	var skipReason string
@@ -46,7 +46,7 @@ func (s Services) runBatch(ctx context.Context, action string, targets []string,
 		id, err := s.run(ctx, action, target, port)
 		outcome := domain.Outcome{State: domain.OK}
 		switch {
-		case groupStart && errors.Is(err, domain.ErrAlreadyRunning):
+		case skipRunning && errors.Is(err, domain.ErrAlreadyRunning):
 			outcome = domain.Outcome{State: domain.Skipped, Reason: err.Error()}
 		case err != nil:
 			outcome = domain.Outcome{State: domain.Failed, Reason: err.Error()}
@@ -126,6 +126,12 @@ func (s Services) run(ctx context.Context, action, target string, port uint16) (
 			if err := s.Processes.Stop(ctx, id, service.Stop); err != nil {
 				return err
 			}
+		case "apply":
+			// A waiting site up must render the latest registered sites.
+			doc, err = s.Config.Load(ctx)
+			if err != nil {
+				return err
+			}
 		case "start":
 		default:
 			return fmt.Errorf("unknown service action %q", action)
@@ -133,6 +139,9 @@ func (s Services) run(ctx context.Context, action, target string, port uint16) (
 		input, err := s.input(ctx, module, settings, doc, id, install, port)
 		if err != nil {
 			return err
+		}
+		if action == "apply" {
+			return s.applyWebConfig(ctx, service, input)
 		}
 		return s.start(ctx, service, input)
 	})
@@ -167,16 +176,7 @@ func (s Services) start(ctx context.Context, service *boundary.Service, input do
 	}
 	started, err := s.Processes.Start(ctx, plan.Process)
 	if err == nil {
-		err = s.Ready.Wait(ctx, plan, func(ctx context.Context) error {
-			now, err := s.Processes.Status(ctx, id)
-			if err != nil {
-				return err
-			}
-			if now.State != "running" || now.PID != started.PID {
-				return fmt.Errorf("%s exited before readiness", id)
-			}
-			return nil
-		})
+		err = s.waitUntilReady(ctx, plan, id, started.PID)
 	}
 	if err == nil {
 		return nil

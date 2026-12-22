@@ -28,7 +28,8 @@ func TestPlanKeepsNginxWritesUnderEnvkitHome(t *testing.T) {
 			t.Errorf("config missing %q", fragment)
 		}
 	}
-	if plan.Socket != "/scratch kit/run/nginx.sock" || plan.ReadyPath != "/ready" {
+	if plan.Socket != "/scratch kit/run/nginx.sock" || !strings.HasPrefix(plan.ReadyPath, "/ready/") ||
+		!strings.Contains(config, "location = "+plan.ReadyPath+" { return 200; }") {
 		t.Fatalf("unexpected readiness socket %q or path %q", plan.Socket, plan.ReadyPath)
 	}
 	if plan.Process.Marker != plan.Files[0].Path || plan.Process.Bin != "/FlyEnv/app/nginx" {

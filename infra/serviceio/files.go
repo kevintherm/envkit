@@ -62,18 +62,8 @@ func (f Files) Prepare(ctx context.Context, plan domain.ServicePlan) error {
 			return err
 		}
 	}
-	for _, path := range plan.NativeFiles {
-		name, err := f.relative(path)
-		if err != nil {
-			return err
-		}
-		info, err := root.Lstat(name)
-		if err == nil && (!info.Mode().IsRegular() || info.Sys().(*syscall.Stat_t).Nlink != 1) {
-			return fmt.Errorf("unsafe service state file %s", path)
-		}
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return err
-		}
+	if err := f.checkNativeFiles(root, plan.NativeFiles); err != nil {
+		return err
 	}
 	if plan.Socket != "" {
 		if err := f.prepareSocket(ctx, root, plan.Socket); err != nil {
@@ -93,6 +83,23 @@ func (f Files) Prepare(ctx context.Context, plan domain.ServicePlan) error {
 	return f.commands(ctx, plan.Commands)
 }
 
+func (f Files) checkNativeFiles(root *os.Root, paths []string) error {
+	for _, path := range paths {
+		name, err := f.relative(path)
+		if err != nil {
+			return err
+		}
+		info, err := root.Lstat(name)
+		if err == nil && (!info.Mode().IsRegular() || info.Sys().(*syscall.Stat_t).Nlink != 1) {
+			return fmt.Errorf("unsafe service state file %s", path)
+		}
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
+}
+
 func (f Files) writeManaged(ctx context.Context, root *os.Root, file domain.ManagedFile) error {
 	if _, err := f.directory(root, filepath.Dir(file.Path)); err != nil {
 		return err
@@ -101,25 +108,32 @@ func (f Files) writeManaged(ctx context.Context, root *os.Root, file domain.Mana
 	if err != nil {
 		return err
 	}
-	info, err := root.Lstat(name)
-	if err == nil {
-		if !info.Mode().IsRegular() {
-			return fmt.Errorf("unsafe service config %s", file.Path)
-		}
-		existing, err := root.ReadFile(name)
-		if err != nil {
-			return err
-		}
-		if !bytes.HasPrefix(existing, []byte(domain.ManagedHeader)) && !bytes.HasPrefix(existing, []byte(domain.ManagedINIHeader)) {
-			return fmt.Errorf("service config %s lacks the managed header", file.Path)
-		}
-		if bytes.Equal(existing, file.Data) {
-			return nil
-		}
-	} else if !errors.Is(err, fs.ErrNotExist) {
+	existing, err := readManagedConfig(root, name, file.Path)
+	if err != nil {
 		return err
 	}
+	if existing != nil && bytes.Equal(existing, file.Data) {
+		return nil
+	}
 	return state.Replace(ctx, root, name, file.Data)
+}
+
+func readManagedConfig(root *os.Root, name, path string) ([]byte, error) {
+	info, err := root.Lstat(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("unsafe service config %s", path)
+	}
+	data, err := root.ReadFile(name)
+	if err == nil && !bytes.HasPrefix(data, []byte(domain.ManagedHeader)) && !bytes.HasPrefix(data, []byte(domain.ManagedINIHeader)) {
+		err = fmt.Errorf("service config %s lacks the managed header", path)
+	}
+	return data, err
 }
 
 func (f Files) relative(abs string) (string, error) {

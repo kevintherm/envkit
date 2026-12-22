@@ -31,7 +31,7 @@ Planned command surface (each line becomes a file under `cli/`):
 modules | versions <m> [--online] | install <m> [<v>] [--brew] | use <m> <v>
 start|stop|restart <m>[@v]... | status [m] | logs <m>[@v] [-f]
 config get|set <m>.<key> [value] | env [--shell zsh] | doctor
-site add|list|rm|import-flyenv | hosts sync | ca init|trust
+site add|up|list|rm|import-flyenv | hosts sync | ca init|trust
 group create|add|rm|list|up|down <name> | mcp serve [--http [--addr a]] | mcp token
 ```
 

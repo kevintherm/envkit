@@ -32,6 +32,7 @@ type ServiceFiles interface {
 	Paths(id domain.InstanceID, dataKey string) domain.ServicePaths
 	WithLock(context.Context, domain.InstanceID, func() error) error
 	Prepare(context.Context, domain.ServicePlan) error
+	UpdateConfig(context.Context, domain.ServicePlan, func(changed bool) error) error
 	ProjectConfig(context.Context, string) ([]byte, error)
 	LogTail(context.Context, domain.InstanceID, int) (string, error)
 }

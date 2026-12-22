@@ -25,3 +25,4 @@ Template: **Context** (why the decision was needed), **Decision** (what was chos
 | [0017](0017-workspace-migration.md) | Explicit workspace export and import | Accepted |
 | [0018](0018-proxy-routes.md) | Shared reverse proxy routes | Accepted |
 | [0019](0019-development-hostnames.md) | User-selected development hostnames | Accepted |
+| [0020](0020-site-startup.md) | Start the stack from the site | Accepted |

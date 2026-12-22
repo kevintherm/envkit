@@ -53,6 +53,8 @@ type ServicePlan struct {
 	// Commands run on every start, after Files are written, to compile them
 	// into the formats the service reads (pure-pw mkdb).
 	Commands []Command
+	// ReloadCheck validates the candidate config before signalling the running process.
+	ReloadCheck *Command
 }
 
 type Command struct {
