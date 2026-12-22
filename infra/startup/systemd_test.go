@@ -24,3 +24,15 @@ func TestSystemdDevelopmentUnit(t *testing.T) {
 		}
 	}
 }
+
+func TestBootUnitNameUsesTheSiteHostname(t *testing.T) {
+	for _, name := range []string{"app.test", "app.localhost", "dev.example.net"} {
+		got, err := bootUnitName(name)
+		if err != nil || got != "envkit-site-"+name+".service" {
+			t.Errorf("unit for %q = %q, %v", name, got, err)
+		}
+	}
+	if _, err := bootUnitName("dev.example.net/path"); err == nil {
+		t.Error("accepted an invalid hostname as a unit name")
+	}
+}

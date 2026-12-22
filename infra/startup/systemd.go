@@ -30,14 +30,14 @@ func (s Systemd) Configure(ctx context.Context, action string, opts domain.BootO
 	if runtime.GOOS != "linux" {
 		return fmt.Errorf("automatic startup uses Linux systemd user services")
 	}
-	if !domain.Hostname(opts.Domain) || !strings.HasSuffix(opts.Domain, ".test") {
-		return fmt.Errorf("invalid development hostname %q", opts.Domain)
+	unit, err := bootUnitName(opts.Domain)
+	if err != nil {
+		return err
 	}
 	const ctl = "/usr/bin/systemctl"
 	if _, err := os.Stat(ctl); err != nil {
 		return fmt.Errorf("systemd user manager is required: %w", err)
 	}
-	unit := "envkit-site-" + opts.Domain + ".service"
 	path := filepath.Join(s.Paths.Boot(), unit)
 	args := []string{"--user", action}
 	if opts.Now {
@@ -77,6 +77,13 @@ func (s Systemd) Configure(ctx context.Context, action string, opts domain.BootO
 		}
 	}
 	return (command.Runner{}).Stream(ctx, out, ctl, append(args, path)...)
+}
+
+func bootUnitName(name string) (string, error) {
+	if !domain.Hostname(name) {
+		return "", fmt.Errorf("invalid development hostname %q", name)
+	}
+	return "envkit-site-" + name + ".service", nil
 }
 
 func (s Systemd) render(opts domain.BootOptions) ([]byte, error) {

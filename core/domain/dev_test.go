@@ -5,12 +5,16 @@ import "testing"
 func TestDevSiteValidation(t *testing.T) {
 	project := DevProject{Frontend: "/src/web", Backend: "/src/api", Package: "./cmd/api", FrontendPort: 15173, BackendPort: 13001}
 	valid := Site{Domain: "app.test", TLS: true, Dev: &project}
-	if err := valid.Validate(); err != nil {
-		t.Fatalf("valid dev site rejected: %v", err)
+	for _, name := range []string{"app.test", "app.localhost", "dev.example.net"} {
+		site := valid
+		site.Domain = name
+		if err := site.Validate(); err != nil {
+			t.Errorf("valid dev site %s rejected: %v", name, err)
+		}
 	}
 	cases := map[string]func(*Site, *DevProject){
 		"plain HTTP":       func(s *Site, _ *DevProject) { s.TLS = false },
-		"non-.test domain": func(s *Site, _ *DevProject) { s.Domain = "app.local" },
+		"invalid hostname": func(s *Site, _ *DevProject) { s.Domain = "dev.example.net/path" },
 		"extra proxy rule": func(s *Site, _ *DevProject) {
 			s.Proxy = []ProxyRule{{Path: "/custom", Upstream: "http://localhost:9000"}}
 		},

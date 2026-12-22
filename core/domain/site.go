@@ -30,8 +30,11 @@ func (s Site) Validate() error {
 		}
 	}
 	if s.Dev != nil {
-		if !s.TLS || !strings.HasSuffix(s.Domain, ".test") || s.DocumentRoot != "" || s.PHP != "" || len(s.Proxy) > 0 {
-			return fmt.Errorf("development sites require a .test hostname and HTTPS")
+		if !s.TLS {
+			return fmt.Errorf("development sites require HTTPS")
+		}
+		if s.DocumentRoot != "" || s.PHP != "" || len(s.Proxy) > 0 {
+			return fmt.Errorf("omit the document root, PHP version, and site proxy rules for a development site")
 		}
 		if err := s.Dev.Validate(); err != nil {
 			return err

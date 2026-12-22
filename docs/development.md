@@ -6,6 +6,8 @@ permalink: /development/
 
 `envkit dev` runs a Vite frontend and a Go backend together behind HTTPS. Vite keeps hot reload, and envkit rebuilds and restarts the Go backend whenever a Go file changes.
 
+Use a [project profile]({{ '/projects/' | relative_url }}) when envkit should run your own command. When you run the app yourself, use [site proxy rules]({{ '/services/' | relative_url }}#route-a-path-to-another-local-service) for its hostname, HTTPS, and routes.
+
 | Path | Goes to |
 |---|---|
 | `/api`, `/api/*`, and any `--backend-path` you add | the Go backend |
@@ -51,6 +53,8 @@ envkit dev init myapp.test --frontend web --backend api
 envkit site setup myapp.test --trust --restart
 ```
 
+Replace `myapp.test` with your chosen hostname, such as `app.localhost` or a name you manage like `app.dev.example.com`. Use the same hostname with `envkit boot` on Linux.
+
 | Flag | Default | Use it when |
 |---|---|---|
 | `--go-package` | `.` | the main package lives elsewhere, such as `./cmd/server` |
@@ -61,6 +65,10 @@ envkit site setup myapp.test --trust --restart
 | `--replace` | off | you're changing a site that's already registered |
 
 `envkit hosts sync` updates `/etc/hosts` and asks for your administrator password.
+
+### Use an existing hostname mapping
+
+If DNS or your hosts file already points the hostname to the local listener or port forward, register it with `envkit dev init`. Run `envkit ca trust` if your browser still needs to trust the envkit CA. Restart the selected web server if it's already running so it picks up the new site.
 
 ### Send more paths to Go
 

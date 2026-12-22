@@ -68,7 +68,7 @@ func TestProxyParity(t *testing.T) {
 			api := proxyFixture(t, "API")
 			frontendPort := frontend.Listener.Addr().(*net.TCPAddr).Port
 			backendPort := api.Listener.Addr().(*net.TCPAddr).Port
-			host, plain := "dev-"+server+".test", "site-"+server+".test"
+			host, plain := "dev-"+server+".example.net", "site-"+server+".test"
 			run(t, "site", "add", plain, webRoot, "--server", server, "--tls", "--proxy", "/extra="+api.URL)
 			run(t, "dev", "init", host, "--server", server, "--frontend-port", fmt.Sprint(frontendPort), "--backend-port", fmt.Sprint(backendPort))
 			httpPort, tlsPort := freePort(t), freePort(t)
