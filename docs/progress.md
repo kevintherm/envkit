@@ -112,3 +112,10 @@ The [P6 smoke test](../scripts/smoke.sh) runs both items.
 | Publish user guides | done | GitHub Pages builds the guides in [docs/](index.md) from `main`. |
 
 The install verification used scratch homes. The race integration suite skipped modules without binaries at discovery time. Podman had no installed client and Pure-FTPd required cached sudo credentials. A second pass used catalog-installed binaries for the remaining smoke tests.
+
+## Deferred roadmap
+
+| Item | Status | Notes |
+|---|---|---|
+| General per-site reverse proxy rules | todo | 2026-12-21, deferred. Let sites route selected paths to upstream URLs on nginx, Apache, Caddy, and FrankenPHP, with WebSocket support. |
+| `envkit dev` on Apache, Caddy, and FrankenPHP | todo | 2026-12-21, deferred. Support choosing a web server while preserving local HTTPS, Vite hot reload, and Go rebuilds. |
